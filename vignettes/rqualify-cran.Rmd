@@ -44,20 +44,23 @@ dir_temp <- normalizePath(dir_temp, winslash="/")
 
 ### Installation Qualification
 
-The title page shows the operating system on which R is running, the system name and release, and the platform for which R was built. The Installation Qualification section identifies the R source of each value. The same four values are saved in the `system` entry of `validation_result.rds`.
+The title page shows the operating system on which R is running, the system name and release, and the platform for which R was built. The Installation Qualification table also shows the R session time zone. All five values are saved in the `system` entry of `validation_result.rds`.
 
 ```{r titlepage, message=FALSE}
 system_text <- rqualify:::system_report_text()
 ```
 
-| System information | Reported value | R source |
+| Property | Reported value | R source |
 |:---------------------|:----------------------------------|:-------------------------|
 | Operating system | `r system_text$operating_system` | `sessionInfo()$running` |
 | System name | `r system_text$sysname` | `Sys.info()["sysname"]` |
 | System release | `r system_text$release` | `Sys.info()["release"]` |
 | R build platform | `r system_text$r_platform` | `R.version$platform` |
+| R session time zone | `r system_text$time_zone` | `TZ` or `Sys.timezone()` |
 
 `r rqualify:::system_explanation(system_text$sysname)` The R build platform identifies the system for which R was compiled. Differences between these values do not, by themselves, indicate a qualification failure.
+
+R uses the time zone specified by `TZ` when set and the system time zone otherwise.
 
 ---
 
@@ -292,6 +295,10 @@ cat(paste0(results_tinytex_ver_clean, collapse = "\n"))
 ### Operational Qualification
 
 
+For file comparisons longer than 20 lines, the PDF shows the first and last complete changes. Comparisons with warnings or errors, comparisons with fewer than three changes, and failed suites appear in full.
+
+Locale and time zone settings can affect comparisons with reference files. Review any differences to assess their relevance to this installation. Each excerpt gives the number of lines omitted and the path to the full log.
+
 #### R Core Operational Qualification - System Tests (OQ)
 
 The following is the output of `testInstalledBasic(scope = "basic")`, which runs the installed basic system tests; development and internet scopes are not run:
@@ -307,10 +314,6 @@ cat(paste0(readLines(system.file("qualify_r/example_success/CMDFile1Out.txt", pa
 ```
 ~~~~~~~
 
-
-The final line of the above output displays the status of running the above tests. `PASS` indicates a successful running of the tests, a `FAIL` would indicate that an error was detected during the running of the tests.
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 ---
 
@@ -329,10 +332,6 @@ cat(paste0(readLines(system.file("qualify_r/example_success/CMDFile2Out.txt", pa
 ```
 ~~~~~~~
 
-The final line of the above output displays the status of running the above tests. `PASS` indicates a successful running of the tests, a `FAIL` would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
-
 ---
 
 #### R Base Package Operational Qualification - Package Vignettes (OQ)
@@ -349,10 +348,6 @@ cat(paste0(readLines(system.file("qualify_r/example_success/CMDFile3Out.txt", pa
            collapse = "\n"))
 ```
 ~~~~~~~
-
-The final line of the above output displays the status of running the above tests. `PASS` indicates a successful running of the tests, a `FAIL` would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 ---
 
@@ -371,10 +366,6 @@ cat(paste0(readLines(system.file("qualify_r/example_success/CMDFile4Out.txt", pa
 ```
 ~~~~~~~
 
-The final line of the above output displays the status of running the above tests. `PASS` indicates a successful running of the tests, a `FAIL` would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
-
 ---
 
 #### R Recommended Package Operational Qualification - Package Vignettes (OQ)
@@ -391,10 +382,6 @@ cat(paste0(readLines(system.file("qualify_r/example_success/CMDFile5Out.txt", pa
            collapse = "\n"))
 ```
 ~~~~~~~
-
-The final line of the above output displays the status of running the above tests. `PASS` indicates a successful running of the tests, a `FAIL` would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 ---
 
@@ -413,10 +400,6 @@ cat(paste0(readLines(system.file("qualify_r/example_success/CMDFile6Out.txt", pa
 ```
 ~~~~~~~
 
-The final line of the above output displays the status of running the above tests. `PASS` indicates a successful running of the tests, a `FAIL` would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
-
 ---
 
 #### R Recommended Package Operational Qualification - Package Tests (OQ)
@@ -433,10 +416,6 @@ cat(paste0(readLines(system.file("qualify_r/example_success/CMDFile7Out.txt", pa
            collapse = "\n"))
 ```
 ~~~~~~~
-
-The final line of the above output displays the status of running the above tests. `PASS` indicates a successful running of the tests, a `FAIL` would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 
 ### Summary of Findings

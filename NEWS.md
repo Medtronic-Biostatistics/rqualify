@@ -2,6 +2,8 @@
 
 - Both report formats now show the operating system, system name, system release, and R build platform together. The Installation Qualification section explains why the names and versions can differ on Windows, macOS, and Linux. These details are also available in `result$system` when using `details = TRUE` and in `validation_result.rds` (#74).
 
+- The PDF now abbreviates file comparisons longer than 20 lines in passing suites and identifies the complete log. Both reports and `result$system$time_zone` record the R session time zone.
+
 # rqualify 1.2.0
 
 ## Major changes

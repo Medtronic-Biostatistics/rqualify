@@ -65,7 +65,9 @@ rqualify(path_save     = tempdir(),
 
 In any case, ensure that the `path_save` location does not already include a folder named `R-validation`. See `?rqualify` for more info.
 
-Pass `details = TRUE` to return the overall status, per-suite results, report paths, system information, and tool versions. The `system` entry lists the operating system, system name, system release, and R build platform shown in the report. The same results are saved as `validation_result.rds` in the output folder. A status of `"ok"` requires a complete, valid summary with all tests passing.
+Pass `details = TRUE` to return the overall status, per-suite results, report paths, system information, and tool versions. The `system` entry lists the operating system, system name, system release, R build platform, and R session time zone shown in the report. The same results are saved as `validation_result.rds` in the output folder. A status of `"ok"` requires a complete, valid summary with all tests passing.
+
+For lengthy file comparisons, the PDF shows the first and last changes and points to the full log in `IQ-OQ-TestOutput`. Failed suites are shown in full.
 
 Quarto uses its bundled Pandoc and Typst; the TinyTeX and Pandoc setup arguments apply only to the LaTeX engine. Existing tools are reused when available.
 

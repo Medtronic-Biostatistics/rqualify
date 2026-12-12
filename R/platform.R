@@ -30,11 +30,16 @@ dir_exists <- function(paths) {
 # utils::osVersion is the value printed under "Running under" by sessionInfo().
 validation_system_info <- function(running = utils::osVersion, info = Sys.info(),
                                    platform = R.version$platform) {
+  # A test process inherits TZ even if the calling R session has cached a
+  # different system time zone.
+  time_zone <- Sys.getenv("TZ")
+  if (!nzchar(time_zone)) time_zone <- Sys.timezone()
   list(
     operating_system = as.character(running)[1L],
     sysname = unname(info["sysname"]),
     release = unname(info["release"]),
-    r_platform = platform
+    r_platform = platform,
+    time_zone = time_zone
   )
 }
 

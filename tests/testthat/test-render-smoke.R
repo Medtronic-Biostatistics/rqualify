@@ -9,6 +9,11 @@ smoke_template <- function(engine, path) {
     '  index <- match(suite, names(rqualify:::validation_suites())) - 1L',
     '  code <- if (suite == "basic") "stop(\'deliberate smoke-test crash\')" else rqualify:::validation_suite_code("iq", folder_output)',
     '  run <- rqualify:::run_validation_code(code, if (index == 0L) "rbanner" else paste0("CMDFile", index), folder_output)',
+    '  if (suite == "base_examples") {',
+    '    diff <- c("  comparing a to b ... NOTE", rep(c("1c1", "< old", "---", "> new"), 6L))',
+    '    run$output <- c(diff, run$output)',
+    '    writeLines(run$output, run$log)',
+    '  }',
     "  run$suite <- suite",
     "  run",
     "}"
@@ -42,6 +47,11 @@ for (engine in c("latex", "quarto")) local({
     pdf <- file.path(tmp, "R-validation.pdf")
     expect_true(file.exists(pdf))
     expect_identical(readChar(pdf, nchars = 4L, useBytes = TRUE), "%PDF")
+    full <- readLines("IQ-OQ-TestOutput/CMDFile2Out.txt")
+    expect_equal(sum(full == "1c1"), 6L)
+    excerpt <- readLines("IQ-OQ-TestOutput/CMDFile2Out-excerpt.txt")
+    expect_equal(sum(excerpt == "1c1"), 2L)
+    expect_true(any(grepl("16 lines omitted", excerpt)))
     summary <- read_validation_results(tmp)
     expect_identical(summary$status, "fail")
     expect_identical(summary$summary$test_results, c("PASS", "FAIL", rep("PASS", 6)))
