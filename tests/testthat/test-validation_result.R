@@ -26,6 +26,9 @@ test_that("the software reference uses the recorded version, package authors, an
   description <- utils::packageDescription("rqualify")
   description[["Date/Publication"]] <- "2024-10-09 12:00:00 UTC"
   versions <- list(rqualify = "1.2.3.9000", rqualify_sha = strrep("0123456789", 4))
+  description$RemoteType <- "github"
+  description$RemoteHost <- "api.github.com"
+  description$RemoteSha <- versions$rqualify_sha
   software <- rqualify_report_text(versions, description)
   expect_identical(software$version, versions$rqualify)
   expect_identical(software$citation, "(Musgrove, Hickey, and Schwartz, 2024)")
@@ -33,14 +36,17 @@ test_that("the software reference uses the recorded version, package authors, an
   expect_match(software$reference, description$Title, fixed = TRUE)
   expect_match(software$reference, "R package version 1.2.3.9000.", fixed = TRUE)
   expect_match(software$reference, "<https://CRAN.R-project.org/package=rqualify>", fixed = TRUE)
-  expect_match(software$reference, versions$rqualify_sha, fixed = TRUE)
+  expect_false(any(grepl(versions$rqualify_sha, unlist(software), fixed = TRUE)))
+  expect_false(any(grepl("commit", unlist(software), ignore.case = TRUE)))
+
+  description$RemoteSha <- NULL
+  versions$rqualify_sha <- NA_character_
+  expect_identical(rqualify_report_text(versions, description), software)
 
   description[c("Date/Publication", "Date", "Packaged")] <- NULL
-  versions$rqualify_sha <- NA_character_
   expect_silent(undated <- rqualify_report_text(versions, description))
   expect_match(undated$citation, "n.d.", fixed = TRUE)
   expect_match(undated$reference, "(n.d.)", fixed = TRUE)
-  expect_false(grepl("Git commit", undated$reference, fixed = TRUE))
 })
 
 test_that("the Git commit comes from the installed package when available", {

@@ -45,8 +45,8 @@ By default, the path to the R-validation folder. With
   artifact paths in \code{files}, \code{engine}, \code{core_test_scope},
   R and tool \code{versions}, \code{system}, and start and finish times.
   The title page shows the package version (\code{versions$rqualify}).
-  The Git commit (\code{versions$rqualify_sha}) appears in the package
-  reference when available. Otherwise, the saved value is \code{NA}.
+  The results also record the Git commit in \code{versions$rqualify_sha}
+  (\code{NA} if unavailable). The report omits the commit.
 
   The \code{system} list records the operating system reported by
   \code{sessionInfo()} (\code{operating_system}), the system name and release

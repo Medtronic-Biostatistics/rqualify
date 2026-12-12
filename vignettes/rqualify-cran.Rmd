@@ -42,7 +42,7 @@ dir_temp <- normalizePath(dir_temp, winslash="/")
 ```
 
 
-The title page identifies the version of `rqualify` used to generate the report. The Introduction cites the package, links to CRAN, and includes the Git commit when available. The `versions` entry of `validation_result.rds` records the version in `rqualify` and the commit in `rqualify_sha` (`NA` if unavailable).
+The title page identifies the version of `rqualify` used to generate the report. The Introduction cites the package and links to CRAN. The `versions` entry of `validation_result.rds` records the version in `rqualify` and the Git commit in `rqualify_sha` (`NA` if unavailable).
 
 ### Installation Qualification
 

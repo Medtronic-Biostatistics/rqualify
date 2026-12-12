@@ -26,9 +26,6 @@ rqualify_report_text <- function(versions, description = utils::packageDescripti
   authors <- tools::bibstyle("JSS", .default = FALSE)$authorList(ref)
   reference <- sprintf("%s (%s). *%s*. R package version %s. <https://CRAN.R-project.org/package=rqualify>.",
                        authors, ref$year, ref$title, versions$rqualify)
-  if (!is.na(versions$rqualify_sha)) {
-    reference <- paste0(reference, " Git commit `", versions$rqualify_sha, "`.")
-  }
   list(version = versions$rqualify, citation = citation, reference = reference)
 }
 
