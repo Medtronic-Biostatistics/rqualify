@@ -23,11 +23,15 @@ remotes::install_github("Medtronic-Biostatistics/rqualify")
 
 ## Purpose
 
-The purpose of this package is to ease the R software validation steps required for regulatory submissions. The `rqualify` function automates the generation of a validation document that can be used to demonstrate that an R environment is suitable for use in a regulated setting.
+The `rqualify` package automates the Installation Qualification (IQ) and Operational Qualification (OQ) of R installations. It generates a report documenting the computing environment and the results of tests on R and its base and recommended packages.
+
+The report supports software validation in regulated settings, including clinical trials. Assessment of contributed R packages and validation of study-specific analyses are outside its scope.
+
+See the [Background vignette](https://medtronic-biostatistics.github.io/rqualify/articles/background.html) for regulatory context and related resources.
 
 ## R Software Qualification
 
-Once the `rqualify` package is installed, there are a few ways to execute the validation process. For instance, you can install Pandoc and TinyTeX as follows:
+To generate the qualification report, you can install Pandoc and TinyTeX before running `rqualify()`.
 
 ```r
 library(rqualify)
@@ -46,14 +50,14 @@ rqualify(path_save     = tempdir(),
          setup_pandoc  = FALSE)
 ```
 
-Alternately, a more convenient approach to execute the entire validation process can be used, where the Pandoc and TinyTeX installation process are wrapped inside the function:
+Alternatively, `rqualify()` can install Pandoc and TinyTeX for you.
 
 ```r
 library(rqualify)
 rqualify(path_save = tempdir())
 ```
 
-Another alternative is to use Quarto, especially if you want to execute the validation process from within RStudio:
+You can also generate the report using Quarto, including from within RStudio.
 
 ```r
 library(rqualify)
