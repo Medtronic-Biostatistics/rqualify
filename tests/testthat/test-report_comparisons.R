@@ -30,6 +30,8 @@ test_that("a long PDF comparison keeps both end changes and the full log", {
 test_that("the 20-line limit applies separately to each comparison", {
   heading <- "  comparing 'a.Rout' to 'a.Rout.save' ... NOTE"
   change <- c("  5c5", "  < old", "  ---", "  > new")
+  single <- c(heading, change)
+  expect_identical(suite_report_lines(comparison_run(single)), single)
   short <- c(heading, rep(change, 5L))
   first <- c("  1,2d0", "  < line one", "  < line two")
   last <- c("  9a8", "  > final line")

@@ -13,6 +13,12 @@ test_that("system details identify the running OS separately from the R build", 
   expect_identical(system_explanation("SunOS"), system_explanation(NA_character_))
 })
 
+test_that("the system time zone is recorded when TZ is unset", {
+  withr::local_envvar(TZ = NA_character_)
+  local_mocked_bindings(Sys.timezone = function() "Europe/London", .package = "base")
+  expect_identical(validation_system_info()$time_zone, "Europe/London")
+})
+
 test_that("missing and special values are formatted only for the report", {
   info <- validation_system_info(NULL, c(sysname = "Linux", release = " "), "x86_64-pc-linux-gnu")
   text <- system_report_text(info)
