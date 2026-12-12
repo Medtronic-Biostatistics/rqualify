@@ -104,15 +104,15 @@ if (is.null(system_text)) system_text <- rqualify:::system_report_text()
 
 `r Version`
 
-**Operating system** `r system_text$operating_system`
+**Operating system:** `r system_text$operating_system`
 
-**System name** `r system_text$sysname` &nbsp; | &nbsp; **System release** `r system_text$release`
+**System name:** `r system_text$sysname` &nbsp; | &nbsp; **System release:** `r system_text$release`
 
-**R build platform** `r system_text$r_platform`
+**R build platform:** `r system_text$r_platform`
 
-**Architecture** `r Arch`
+**Architecture:** `r Arch`
 
-**Qualification software** rqualify `r software$version`
+**Qualification software:** rqualify `r software$version`
 
 ```{=latex}
 \vspace{1.5in}
