@@ -67,6 +67,8 @@ In any case, ensure that the `path_save` location does not already include a fol
 
 Pass `details = TRUE` to return the overall status, per-suite results, report paths, system information, and tool versions. The `system` entry lists the operating system, system name, system release, and R build platform shown in the report. The same results are saved as `validation_result.rds` in the output folder. A status of `"ok"` requires a complete, valid summary with all tests passing.
 
+The title page shows the `rqualify` version (`result$versions$rqualify`). The Introduction cites the package and includes its Git commit (`result$versions$rqualify_sha`) when available.
+
 Quarto uses its bundled Pandoc and Typst; the TinyTeX and Pandoc setup arguments apply only to the LaTeX engine. Existing tools are reused when available.
 
 ## Special Thanks

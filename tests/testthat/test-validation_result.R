@@ -22,6 +22,36 @@ test_that("missing and special values are formatted only for the report", {
   expect_identical(info$r_platform, "x86_64-pc-linux-gnu")
 })
 
+test_that("the software reference uses the recorded version, package authors, and citation year", {
+  description <- utils::packageDescription("rqualify")
+  description[["Date/Publication"]] <- "2024-10-09 12:00:00 UTC"
+  versions <- list(rqualify = "1.2.3.9000", rqualify_sha = strrep("0123456789", 4))
+  software <- rqualify_report_text(versions, description)
+  expect_identical(software$version, versions$rqualify)
+  expect_identical(software$citation, "(Musgrove, Hickey, and Schwartz, 2024)")
+  expect_match(software$reference, "Musgrove D, Hickey G, Schwartz M (2024)", fixed = TRUE)
+  expect_match(software$reference, description$Title, fixed = TRUE)
+  expect_match(software$reference, "R package version 1.2.3.9000.", fixed = TRUE)
+  expect_match(software$reference, "<https://CRAN.R-project.org/package=rqualify>", fixed = TRUE)
+  expect_match(software$reference, versions$rqualify_sha, fixed = TRUE)
+
+  description[c("Date/Publication", "Date", "Packaged")] <- NULL
+  versions$rqualify_sha <- NA_character_
+  expect_silent(undated <- rqualify_report_text(versions, description))
+  expect_match(undated$citation, "n.d.", fixed = TRUE)
+  expect_match(undated$reference, "(n.d.)", fixed = TRUE)
+  expect_false(grepl("Git commit", undated$reference, fixed = TRUE))
+})
+
+test_that("the Git commit comes from the installed package when available", {
+  sha <- strrep("abcdef01", 5)
+  expect_identical(rqualify_sha(list(RemoteSha = sha, GithubSHA1 = "abcdef0")), sha)
+  expect_identical(rqualify_sha(list(GithubSHA1 = sha)), sha)
+  expect_identical(rqualify_sha(list(git_last_commit = sha)), sha)
+  expect_identical(rqualify_sha(list(RemoteSha = "HEAD")), NA_character_)
+  expect_identical(rqualify_sha(list()), NA_character_)
+})
+
 test_that("version probes use the first output line and reject failed commands", {
   r <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "R.exe" else "R")
   expect_true(startsWith(command_version(r), R.version$version.string))
@@ -65,6 +95,7 @@ test_that("Quarto version metadata comes from its selected bundled tools", {
   expect_identical(result$R, as.character(getRversion()))
   expect_identical(result$R_home, normalizePath(R.home(), winslash = "/"))
   expect_identical(result$rqualify, as.character(utils::packageVersion("rqualify")))
+  expect_identical(result$rqualify_sha, rqualify_sha(utils::packageDescription("rqualify")))
 })
 
 test_that("LaTeX version metadata records unavailable optional tools", {

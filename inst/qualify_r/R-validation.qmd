@@ -1,6 +1,7 @@
 ---
 params:
   system_text: null
+  software: null
 format: typst
 editor: source
 ---
@@ -33,6 +34,8 @@ if (is.null(system_text)) system_text <- rqualify:::system_report_text()
 ```{r codeexec, echo=FALSE}
 code_exec <- rqualify:::validation_output
 tool_versions <- rqualify:::validation_tool_versions("quarto")
+software <- params$software
+if (is.null(software)) software <- rqualify:::rqualify_report_text(tool_versions)
 ```
 
 
@@ -51,6 +54,8 @@ tool_versions <- rqualify:::validation_tool_versions("quarto")
 **R build platform** `r system_text$r_platform`
 
 **Architecture** `r Arch`
+
+**Qualification software** rqualify `r software$version`
 
 **Date** `r Sys.Date()`
 
@@ -160,13 +165,11 @@ tool_versions <- rqualify:::validation_tool_versions("quarto")
 
 # Introduction
 
-The R software being tested in this report was downloaded from The Comprehensive R Archive Network (CRAN):
+This report was generated using the *rqualify* R package `r software$citation`.
 
-<http://cran.r-project.org/>
+`r software$reference`
 
-or a CRAN mirror:
-
-<http://cran.us.r-project.org/mirrors.html>
+R is available from the [Comprehensive R Archive Network (CRAN)](https://cran.r-project.org/) and its [mirrors](https://cran.r-project.org/mirrors.html).
 
 The R software was installed on this computer in a manner consistent with "The R Installation and Administration Manual" (the Manual) which is available from:
 

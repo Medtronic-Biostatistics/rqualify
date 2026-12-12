@@ -1,8 +1,10 @@
 test_that("LaTeX rendering copies the template and produces the requested artifact", {
   tmp <- withr::local_tempdir()
+  versions <- list(rqualify = "1.2.3", rqualify_sha = NA_character_)
   local_mocked_bindings(
     render = function(input, output_format, quiet, params) {
       expect_identical(params$system_text, system_report_text())
+      expect_identical(params$software, rqualify_report_text(versions))
       expect_true(file.exists(input))
       expect_identical(output_format, "latex_document")
       expect_true(quiet)
@@ -14,7 +16,7 @@ test_that("LaTeX rendering copies the template and produces the requested artifa
     }
   )
   oldwd <- getwd()
-  result <- render_validation(tmp, TRUE, verbose = FALSE)
+  result <- render_validation(tmp, TRUE, verbose = FALSE, versions = versions)
   expect_identical(result, file.path(tmp, "R-validation.Rmd"))
   expect_true(file.exists(file.path(tmp, "R-validation.pdf")))
   expect_identical(getwd(), oldwd)
@@ -32,18 +34,20 @@ test_that("LaTeX-only rendering does not invoke pdflatex", {
 
 test_that("Quarto renders synchronously and respects quiet mode", {
   tmp <- withr::local_tempdir()
+  versions <- list(rqualify = "1.2.3.9000", rqualify_sha = "abcdef0")
   local_mocked_bindings(
     render = function(...) stop("must not invoke R Markdown"),
     pdflatex = function(...) stop("must not invoke LaTeX"),
     quarto_render = function(input, quiet, as_job, execute_params) {
       expect_identical(execute_params$system_text, system_report_text())
+      expect_identical(execute_params$software, rqualify_report_text(versions))
       expect_true(file.exists(input))
       expect_true(quiet)
       expect_false(as_job)
       file.create(file.path(dirname(input), "R-validation.pdf"))
     }
   )
-  expect_output(result <- render_validation(tmp, TRUE, engine = "quarto", verbose = FALSE), NA)
+  expect_output(result <- render_validation(tmp, TRUE, engine = "quarto", verbose = FALSE, versions = versions), NA)
   expect_identical(result, file.path(tmp, "R-validation.qmd"))
   expect_true(file.exists(file.path(tmp, "R-validation.pdf")))
 })

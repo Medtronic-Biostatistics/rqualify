@@ -42,6 +42,8 @@ dir_temp <- normalizePath(dir_temp, winslash="/")
 ```
 
 
+The title page identifies the version of `rqualify` used to generate the report. The Introduction cites the package, links to CRAN, and includes the Git commit when available. The `versions` entry of `validation_result.rds` records the version in `rqualify` and the commit in `rqualify_sha` (`NA` if unavailable).
+
 ### Installation Qualification
 
 The title page shows the operating system on which R is running, the system name and release, and the platform for which R was built. The Installation Qualification section identifies the R source of each value. The same four values are saved in the `system` entry of `validation_result.rds`.

@@ -3,8 +3,11 @@ mock_report <- function(summary = passing_summary(), env = parent.frame()) {
     setup_pandoc_env = function(...) NULL,
     setup_tinytex_env = function(...) NULL,
     setup_quarto_env = function() NULL,
-    validation_tool_versions = function(engine) list(R = as.character(getRversion()), engine = engine),
-    render_validation = function(path_rvalidation, engine, render_latex, verbose, system_info) {
+    validation_tool_versions = function(engine) list(R = as.character(getRversion()), engine = engine,
+                                                      rqualify = "1.2.3.9000", rqualify_sha = "abcdef0"),
+    render_validation = function(path_rvalidation, engine, render_latex, verbose, system_info, versions) {
+      expect_identical(versions$rqualify, "1.2.3.9000")
+      expect_identical(versions$rqualify_sha, "abcdef0")
       write_test_summary(path_rvalidation, summary)
       file.create(file.path(path_rvalidation, if (render_latex || engine == "quarto") "R-validation.pdf" else "R-validation.tex"))
     }, .env = env
@@ -22,6 +25,8 @@ test_that("default return stays a path and detailed results preserve evidence", 
   expect_identical(saved$status, "ok")
   expect_identical(saved$core_test_scope, "basic")
   expect_identical(saved$system, validation_system_info())
+  expect_identical(saved$versions$rqualify, "1.2.3.9000")
+  expect_identical(saved$versions$rqualify_sha, "abcdef0")
   expect_equal(saved$summary, passing_summary())
   expect_true(file.exists(saved$files$pdf))
 

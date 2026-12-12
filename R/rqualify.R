@@ -41,6 +41,10 @@
 #'   \code{"invalid"}), the per-suite \code{summary}, \code{output_dir},
 #'   artifact paths in \code{files}, \code{engine}, \code{core_test_scope},
 #'   R and tool \code{versions}, \code{system}, and start and finish times.
+#'   The title page shows the package version (\code{versions$rqualify}).
+#'   The Git commit (\code{versions$rqualify_sha}) appears in the package
+#'   reference when available. Otherwise, the saved value is \code{NA}.
+#'
 #'   The \code{system} list records the operating system reported by
 #'   \code{sessionInfo()} (\code{operating_system}), the system name and release
 #'   from \code{Sys.info()} (\code{sysname} and \code{release}), and the platform
@@ -59,6 +63,7 @@
 #' result <- rqualify(destination, engine = "quarto", details = TRUE)
 #' result$status
 #' result$summary
+#' result$versions
 #' result$system
 #' }
 #'
@@ -112,7 +117,8 @@ rqualify <- function(path_save,
     render_latex     = render_latex,
     engine           = engine,
     verbose          = verbose,
-    system_info      = system_info
+    system_info      = system_info,
+    versions         = versions
   )
   
   result <- collect_validation_result(paths, engine, versions, started, system_info)

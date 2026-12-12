@@ -7,10 +7,36 @@ command_version <- function(command, args = "--version") {
   output[1]
 }
 
+# Use the installed package metadata. The working directory may be an unrelated project.
+rqualify_sha <- function(description) {
+  for (field in c("RemoteSha", "GithubSHA1", "git_last_commit")) {
+    sha <- description[[field]]
+    if (length(sha) && grepl("^([[:xdigit:]]{7,40}|[[:xdigit:]]{64})$", sha)) return(sha)
+  }
+  NA_character_
+}
+
+rqualify_report_text <- function(versions, description = utils::packageDescription("rqualify")) {
+  # Local source installations may have no publication or packaging date.
+  ref <- suppressWarnings(utils::citation(auto = description))
+  if (!length(ref$year) || is.na(ref$year)) ref$year <- "n.d."
+  ref$key <- "rqualify"
+  citation <- utils::citeNatbib("rqualify", ref, abbreviate = FALSE,
+                                bibpunct = c("(", ")", ";", "a", ",", ","))
+  authors <- tools::bibstyle("JSS", .default = FALSE)$authorList(ref)
+  reference <- sprintf("%s (%s). *%s*. R package version %s. <https://CRAN.R-project.org/package=rqualify>.",
+                       authors, ref$year, ref$title, versions$rqualify)
+  if (!is.na(versions$rqualify_sha)) {
+    reference <- paste0(reference, " Git commit `", versions$rqualify_sha, "`.")
+  }
+  list(version = versions$rqualify, citation = citation, reference = reference)
+}
+
 validation_tool_versions <- function(engine) {
+  description <- utils::packageDescription("rqualify")
   versions <- list(
     R = as.character(getRversion()), R_home = normalizePath(R.home(), winslash = "/"),
-    rqualify = as.character(utils::packageVersion("rqualify")),
+    rqualify = description$Version, rqualify_sha = rqualify_sha(description),
     pandoc = NA_character_, latex = NA_character_, quarto = NA_character_, typst = NA_character_
   )
   if (engine == "quarto") {
