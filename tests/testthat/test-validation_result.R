@@ -4,7 +4,8 @@ test_that("system details identify the running OS separately from the R build", 
     operating_system = as.character(utils::sessionInfo()$running)[1L],
     sysname = Sys.info()[["sysname"]],
     release = Sys.info()[["release"]],
-    r_platform = R.version$platform
+    r_platform = R.version$platform,
+    time_zone = if (nzchar(Sys.getenv("TZ"))) Sys.getenv("TZ") else Sys.timezone()
   ))
   expect_match(system_explanation("Darwin"), "Darwin kernel")
   expect_match(system_explanation("Linux"), "Linux kernel")

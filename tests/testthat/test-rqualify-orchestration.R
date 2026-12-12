@@ -17,6 +17,7 @@ mock_report <- function(summary = passing_summary(), env = parent.frame()) {
 test_that("default return stays a path and detailed results preserve evidence", {
   local_r_tests_dir_exists()
   mock_report()
+  withr::local_envvar(TZ = "America/New_York")
   tmp <- withr::local_tempdir()
   result <- rqualify(tmp, verbose = FALSE)
   expect_identical(result, file.path(normalizePath(tmp, winslash = "/"), "R-validation"))
@@ -27,6 +28,9 @@ test_that("default return stays a path and detailed results preserve evidence", 
   expect_identical(saved$system, validation_system_info())
   expect_identical(saved$versions$rqualify, "1.2.3.9000")
   expect_identical(saved$versions$rqualify_sha, "abcdef0")
+  expect_identical(saved$system$time_zone, "America/New_York")
+  expect_identical(system_report_text(saved$system)$time_zone, "America/New\\_York")
+  expect_identical(Sys.getenv("TZ"), "America/New_York")
   expect_equal(saved$summary, passing_summary())
   expect_true(file.exists(saved$files$pdf))
 

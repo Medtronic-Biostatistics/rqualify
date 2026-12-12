@@ -28,7 +28,11 @@
 #'   internet test scopes are not run. Base and recommended package examples,
 #'   vignettes, and tests are checked separately.
 #'
-#'   The output includes the report source, subprocess scripts and logs,
+#'   For comparisons longer than 20 lines, the PDF shows the first and last
+#'   changes, the number of lines omitted, and the path to the full log.
+#'   Failed suites and comparisons with warnings or errors appear in full.
+#'
+#'   The output includes the report source, R scripts, logs,
 #'   \code{IQ-OQ-TestOutput/test_summary.csv}, and \code{validation_result.rds}.
 #'   Failed qualification, missing summaries, and invalid summaries produce
 #'   warnings. Inspect the returned details or saved results to distinguish
@@ -45,11 +49,11 @@
 #'   The results also record the Git commit in \code{versions$rqualify_sha}
 #'   (\code{NA} if unavailable). The report omits the commit.
 #'
-#'   The \code{system} list records the operating system reported by
+#'   The \code{system} list gives the operating system from
 #'   \code{sessionInfo()} (\code{operating_system}), the system name and release
-#'   from \code{Sys.info()} (\code{sysname} and \code{release}), and the platform
-#'   for which R was built (\code{r_platform}). These values describe the
-#'   installation and do not affect the test results. The full result is saved
+#'   from \code{Sys.info()} (\code{sysname} and \code{release}), the platform
+#'   for which R was built (\code{r_platform}), and the time zone of the
+#'   R session used for testing (\code{time_zone}). The full result is saved
 #'   as \code{validation_result.rds} for either return mode.
 #'
 #' @examples
