@@ -1,3 +1,7 @@
+# rqualify (development version)
+
+- Both report formats now show the operating system, system name, system release, and R build platform together. The Installation Qualification section explains why the names and versions can differ on Windows, macOS, and Linux. These details are also available in `result$system` when using `details = TRUE` and in `validation_result.rds` (#74).
+
 # rqualify 1.2.0
 
 ## Major changes

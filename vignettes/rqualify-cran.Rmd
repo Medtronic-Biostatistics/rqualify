@@ -44,23 +44,20 @@ dir_temp <- normalizePath(dir_temp, winslash="/")
 
 ### Installation Qualification
 
-First, some R installation facts are gathered and stored in variables. These variables are then used to populate the title page of the report with details about the R installation being qualified.
+The title page shows the operating system on which R is running, the system name and release, and the platform for which R was built. The Installation Qualification section identifies the R source of each value. The same four values are saved in the `system` entry of `validation_result.rds`.
 
 ```{r titlepage, message=FALSE}
-# Get R installation facts
-RVersionInfo <- R.Version()
-Version      <- RVersionInfo$version.string
-Arch         <- gsub("_", " ", RVersionInfo$arch)
-Platform     <- gsub("_", " ", RVersionInfo$platform)
+system_text <- rqualify:::system_report_text()
 ```
 
-~~~~~~~
-R Version: `r Version`
+| System information | Reported value | R source |
+|:---------------------|:----------------------------------|:-------------------------|
+| Operating system | `r system_text$operating_system` | `sessionInfo()$running` |
+| System name | `r system_text$sysname` | `Sys.info()["sysname"]` |
+| System release | `r system_text$release` | `Sys.info()["release"]` |
+| R build platform | `r system_text$r_platform` | `R.version$platform` |
 
-Architecture: `r Arch`
-
-Platform: `r Platform`
-~~~~~~~
+`r rqualify:::system_explanation(system_text$sysname)` The R build platform identifies the system for which R was compiled. Differences between these values do not, by themselves, indicate a qualification failure.
 
 ---
 
@@ -94,7 +91,7 @@ cat(results0)
 
 ---
 
-The following is the output of `Sys.info()`, defining some details about the current system upon which R is running and user information:
+`Sys.info()` provides the system name and release shown in the table above, along with details about the computer and user.
 
 
 ```{r rsysinfo}
@@ -192,7 +189,7 @@ cat(paste0(results_machine_clean, collapse = "\n"))
 
 ---
 
-The following is the output of `sessionInfo()`, defining current R version, locale information and attached packages:
+The "Running under" entry in `sessionInfo()` identifies the operating system. The "Platform" entry describes the R build. Both are shown in the table above.
 
 ```{r rsession}
 # Run sessionInfo() at the command line

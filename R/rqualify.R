@@ -40,8 +40,13 @@
 #'   \code{status} (\code{"ok"}, \code{"fail"}, \code{"missing"}, or
 #'   \code{"invalid"}), the per-suite \code{summary}, \code{output_dir},
 #'   artifact paths in \code{files}, \code{engine}, \code{core_test_scope},
-#'   R and tool \code{versions}, and start and finish times. This list is also
-#'   saved as \code{validation_result.rds} for either return mode.
+#'   R and tool \code{versions}, \code{system}, and start and finish times.
+#'   The \code{system} list records the operating system reported by
+#'   \code{sessionInfo()} (\code{operating_system}), the system name and release
+#'   from \code{Sys.info()} (\code{sysname} and \code{release}), and the platform
+#'   for which R was built (\code{r_platform}). These values describe the
+#'   installation and do not affect the test results. The full result is saved
+#'   as \code{validation_result.rds} for either return mode.
 #'
 #' @examples
 #' \dontrun{
@@ -54,6 +59,7 @@
 #' result <- rqualify(destination, engine = "quarto", details = TRUE)
 #' result$status
 #' result$summary
+#' result$system
 #' }
 #'
 #' @importFrom rmarkdown render pandoc_version
@@ -97,6 +103,7 @@ rqualify <- function(path_save,
     Sys.setenv(QUARTO_R = file.path(R.home("bin"), "Rscript"))
   }
   versions <- validation_tool_versions(engine)
+  system_info <- validation_system_info()
   started <- Sys.time()
   paths <- setup_validation_dirs(path_save)
   
@@ -104,10 +111,11 @@ rqualify <- function(path_save,
     path_rvalidation = paths$path_rvalidation,
     render_latex     = render_latex,
     engine           = engine,
-    verbose          = verbose
+    verbose          = verbose,
+    system_info      = system_info
   )
   
-  result <- collect_validation_result(paths, engine, versions, started)
+  result <- collect_validation_result(paths, engine, versions, started, system_info)
   saveRDS(result, result$files$metadata)
   check_validation_results(paths$path_rvalidation)
   if (details) result else paths$path_rvalidation

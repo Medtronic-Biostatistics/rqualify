@@ -19,6 +19,7 @@
 #'   \code{quarto}
 #' 
 #' @param verbose Logical. Print progress messages.
+#' @param system_info The system details recorded for this qualification.
 #' 
 #' @param on_exit_frame An environment whose `on.exit` stack should
 #'   receive cleanup handlers. Defaults to `parent.frame()`.
@@ -31,8 +32,10 @@ render_validation <- function(path_rvalidation,
                               render_latex,
                               engine = "latex",
                               verbose,
-                              on_exit_frame = parent.frame()) {
+                              on_exit_frame = parent.frame(),
+                              system_info = validation_system_info()) {
   engine <- match.arg(engine, c("latex", "quarto"))
+  report_params <- list(system_text = system_report_text(system_info))
   
   current_locale_collate <- Sys.getlocale("LC_COLLATE")
   current_locale_time    <- Sys.getlocale("LC_TIME")
@@ -70,6 +73,7 @@ render_validation <- function(path_rvalidation,
     render(
       input         = input_rmd,
       output_format = "latex_document",
+      params        = report_params,
       quiet         = !verbose
     )
     path_tex <- file.path(path_rvalidation, "R-validation.tex")
@@ -110,7 +114,7 @@ render_validation <- function(path_rvalidation,
     
     if(verbose) cat("\n=== Now generating PDF ===\n")
     
-    quarto_render(input = path_qmd, quiet = !verbose, as_job = FALSE)
+    quarto_render(input = path_qmd, execute_params = report_params, quiet = !verbose, as_job = FALSE)
     if (!file.exists(file.path(path_rvalidation, "R-validation.pdf"))) {
       stop("Quarto did not produce the expected PDF report.")
     }

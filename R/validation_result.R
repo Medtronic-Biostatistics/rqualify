@@ -26,7 +26,7 @@ validation_tool_versions <- function(engine) {
   versions
 }
 
-collect_validation_result <- function(paths, engine, versions, started) {
+collect_validation_result <- function(paths, engine, versions, started, system_info) {
   checked <- read_validation_results(paths$path_rvalidation)
   existing <- function(name) {
     path <- file.path(paths$path_rvalidation, name)
@@ -46,6 +46,7 @@ collect_validation_result <- function(paths, engine, versions, started) {
     engine = engine,
     core_test_scope = "basic",
     versions = versions,
+    system = system_info,
     started_at = started,
     finished_at = Sys.time()
   ), class = c("rqualify_result", "list"))

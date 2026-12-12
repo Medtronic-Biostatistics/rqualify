@@ -1,7 +1,8 @@
 test_that("LaTeX rendering copies the template and produces the requested artifact", {
   tmp <- withr::local_tempdir()
   local_mocked_bindings(
-    render = function(input, output_format, quiet) {
+    render = function(input, output_format, quiet, params) {
+      expect_identical(params$system_text, system_report_text())
       expect_true(file.exists(input))
       expect_identical(output_format, "latex_document")
       expect_true(quiet)
@@ -34,7 +35,8 @@ test_that("Quarto renders synchronously and respects quiet mode", {
   local_mocked_bindings(
     render = function(...) stop("must not invoke R Markdown"),
     pdflatex = function(...) stop("must not invoke LaTeX"),
-    quarto_render = function(input, quiet, as_job) {
+    quarto_render = function(input, quiet, as_job, execute_params) {
+      expect_identical(execute_params$system_text, system_report_text())
       expect_true(file.exists(input))
       expect_true(quiet)
       expect_false(as_job)
@@ -94,12 +96,12 @@ test_that("a LaTeX compiler that produces no PDF cannot silently succeed", {
 test_that("verbose rendering reports progress and enables renderer output", {
   tmp <- withr::local_tempdir()
   local_mocked_bindings(
-    render = function(input, output_format, quiet) {
+    render = function(input, output_format, quiet, ...) {
       expect_false(quiet)
       file.create(file.path(dirname(input), "R-validation.tex"))
     },
     pdflatex = function(file) file.create(sub("tex$", "pdf", file)),
-    quarto_render = function(input, quiet, as_job) {
+    quarto_render = function(input, quiet, as_job, ...) {
       expect_false(quiet)
       expect_false(as_job)
       file.create(file.path(dirname(input), "R-validation.pdf"))

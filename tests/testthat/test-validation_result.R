@@ -1,3 +1,27 @@
+test_that("system details identify the running OS separately from the R build", {
+  info <- validation_system_info()
+  expect_identical(info, list(
+    operating_system = as.character(utils::sessionInfo()$running)[1L],
+    sysname = Sys.info()[["sysname"]],
+    release = Sys.info()[["release"]],
+    r_platform = R.version$platform
+  ))
+  expect_match(system_explanation("Darwin"), "Darwin kernel")
+  expect_match(system_explanation("Linux"), "Linux kernel")
+  expect_match(system_explanation("Windows"), "Windows 11")
+  expect_identical(system_explanation("SunOS"), system_explanation(NA_character_))
+})
+
+test_that("missing and special values are formatted only for the report", {
+  info <- validation_system_info(NULL, c(sysname = "Linux", release = " "), "x86_64-pc-linux-gnu")
+  text <- system_report_text(info)
+  expect_identical(text$operating_system, "Not reported")
+  expect_identical(text$release, "Not reported")
+  expect_identical(text$r_platform, "x86\\_64-pc-linux-gnu")
+  expect_identical(info$operating_system, NA_character_)
+  expect_identical(info$r_platform, "x86_64-pc-linux-gnu")
+})
+
 test_that("version probes use the first output line and reject failed commands", {
   r <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "R.exe" else "R")
   expect_true(startsWith(command_version(r), R.version$version.string))
@@ -67,7 +91,8 @@ test_that("result metadata only reports artifacts that exist", {
   paths <- list(path_rvalidation = tmp)
   versions <- list(R = as.character(getRversion()))
   started <- Sys.time()
-  result <- collect_validation_result(paths, "latex", versions, started)
+  system_info <- validation_system_info()
+  result <- collect_validation_result(paths, "latex", versions, started, system_info)
   expect_identical(result$status, "missing")
   expect_null(result$summary)
   expect_null(result$files$source)
@@ -77,7 +102,7 @@ test_that("result metadata only reports artifacts that exist", {
 
   file.create(file.path(tmp, c("R-validation.qmd", "R-validation.pdf")))
   write_test_summary(tmp)
-  result <- collect_validation_result(paths, "quarto", versions, started)
+  result <- collect_validation_result(paths, "quarto", versions, started, system_info)
   expect_identical(result$status, "ok")
   expect_identical(result$files$source, file.path(tmp, "R-validation.qmd"))
   expect_identical(result$files$pdf, file.path(tmp, "R-validation.pdf"))

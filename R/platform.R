@@ -26,3 +26,32 @@ path_sep <- function() {
 dir_exists <- function(paths) {
   dir.exists(paths)
 }
+
+# utils::osVersion is the value printed under "Running under" by sessionInfo().
+validation_system_info <- function(running = utils::osVersion, info = Sys.info(),
+                                   platform = R.version$platform) {
+  list(
+    operating_system = as.character(running)[1L],
+    sysname = unname(info["sysname"]),
+    release = unname(info["release"]),
+    r_platform = platform
+  )
+}
+
+system_explanation <- function(sysname) {
+  switch(sysname,
+    Darwin = "Darwin is the system name for macOS. The Darwin kernel and macOS use different release numbers.",
+    Linux = "The system release identifies the Linux kernel. The Linux distribution has its own name and version number.",
+    Windows = "Windows 10 and Windows 11 share the internal version number 10.0. The system release can therefore begin with 10 on a computer running Windows 11.",
+    "The operating system and the underlying system software can use different names and release numbers."
+  )
+}
+
+# Quarto parameters cannot contain NA. Keep missing values in the saved
+# results and use plain text for display in both report formats.
+system_report_text <- function(info = validation_system_info()) {
+  lapply(info, function(value) {
+    if (!length(value) || is.na(value) || !nzchar(trimws(value))) return("Not reported")
+    gsub("(?=[[:punct:]])(?![().,:/-])", "\\\\", value, perl = TRUE)
+  })
+}

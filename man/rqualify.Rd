@@ -43,8 +43,13 @@ By default, the path to the R-validation folder. With
   \code{status} (\code{"ok"}, \code{"fail"}, \code{"missing"}, or
   \code{"invalid"}), the per-suite \code{summary}, \code{output_dir},
   artifact paths in \code{files}, \code{engine}, \code{core_test_scope},
-  R and tool \code{versions}, and start and finish times. This list is also
-  saved as \code{validation_result.rds} for either return mode.
+  R and tool \code{versions}, \code{system}, and start and finish times.
+  The \code{system} list records the operating system reported by
+  \code{sessionInfo()} (\code{operating_system}), the system name and release
+  from \code{Sys.info()} (\code{sysname} and \code{release}), and the platform
+  for which R was built (\code{r_platform}). These values describe the
+  installation and do not affect the test results. The full result is saved
+  as \code{validation_result.rds} for either return mode.
 }
 \description{
 Run IQ-OQ on an installation of R software
@@ -80,6 +85,7 @@ dir.create(destination)
 result <- rqualify(destination, engine = "quarto", details = TRUE)
 result$status
 result$summary
+result$system
 }
 
 }

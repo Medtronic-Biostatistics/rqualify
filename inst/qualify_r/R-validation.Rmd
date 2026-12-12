@@ -1,4 +1,6 @@
 ---
+params:
+  system_text: null
 geometry: "left=0.5in,right=0.5in,top=1.0in,bottom=1.0in"
 header-includes:
   - \let\CheckCommand\providecommand
@@ -83,23 +85,31 @@ tool_versions <- rqualify:::validation_tool_versions("latex")
 # Get R installation facts
 RVersionInfo <- R.Version()
 Version      <- RVersionInfo$version.string
-Arch         <- gsub("_", " ", RVersionInfo$arch)
-Platform     <- gsub("_", " ", RVersionInfo$platform)
+Arch         <- RVersionInfo$arch
+system_text <- params$system_text
+if (is.null(system_text)) system_text <- rqualify:::system_report_text()
 
 ```
 
+```{=latex}
 \begin{titlepage}
-
 \begin{center}
+\Large
+```
 
-\Large Installation and Operational Qualification Testing For R Statistical Software\
+**Installation and Operational Qualification Testing for R**
 
-\Large `r Version`\
+`r Version`
 
-\Large Architecture: `r Arch`\
+**Operating system** `r system_text$operating_system`
 
-\Large Platform: `r Platform`\
+**System name** `r system_text$sysname` &nbsp; | &nbsp; **System release** `r system_text$release`
 
+**R build platform** `r system_text$r_platform`
+
+**Architecture** `r Arch`
+
+```{=latex}
 \vspace{1.5in}
 
 \Large{\emph{
@@ -109,6 +119,7 @@ Platform     <- gsub("_", " ", RVersionInfo$platform)
 \end{center}
 
 \end{titlepage}
+```
 
 
 \newpage
@@ -163,6 +174,19 @@ The output on the following pages of this report describe various technical char
 
 # Installation Qualification (IQ)
 
+## Operating system and R build platform {#system-information}
+
+| System information | Reported value | R source |
+|:---------------------|:----------------------------------|:-------------------------|
+| Operating system | `r system_text$operating_system` | `sessionInfo()$running` |
+| System name | `r system_text$sysname` | `Sys.info()["sysname"]` |
+| System release | `r system_text$release` | `Sys.info()["release"]` |
+| R build platform | `r system_text$r_platform` | `R.version$platform` |
+
+`r rqualify:::system_explanation(system_text$sysname)` The R build platform identifies the system for which R was compiled. Differences between these values do not, by themselves, indicate a qualification failure.
+
+## R installation and system details
+
 The following is the output of `R.home()`, showing where R was installed on this computer:
 
 ```{r rhome, echo=FALSE}
@@ -185,7 +209,9 @@ results0 <- paste(iq_run$output, collapse = "\n")
 \end{lstlisting}
 
 
-The following is the output of `Sys.info()`, defining some details about the current system upon which R is running and user information:
+\newpage
+
+`Sys.info()` reports the system and user details. The [operating system table](#system-information) shows the system name and release alongside the operating system reported by `sessionInfo()`.
 
 ```{r rsysinfo, echo=FALSE}
 
@@ -210,8 +236,6 @@ close(fileConn)
 
 \lstinputlisting[caption={}]{IQ-OQ-TestOutput/sysinfoOut.txt}
 
-
-\newpage
 
 The following is the output of `.Platform`, defining some details of the platform upon which R was built (compiled):
 
@@ -293,7 +317,7 @@ close(fileConn)
 
 \newpage
 
-The following is the output of `sessionInfo()`, defining current R version, locale information and attached packages:
+`sessionInfo()` reports the R version, operating system, locale, and loaded packages. The [operating system table](#system-information) explains how the "Running under" and "Platform" entries relate to `Sys.info()`.
 
 ```{r rsession, echo=FALSE}
 

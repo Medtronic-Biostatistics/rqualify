@@ -31,12 +31,13 @@ for (engine in c("latex", "quarto")) local({
                        R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep))
     dir.create(file.path(tmp, "IQ-OQ-TestOutput"))
     input <- smoke_template(engine, tmp)
+    params <- list(system_text = system_report_text())
     if (engine == "latex") {
       rmarkdown::render(input, output_format = "latex_document", quiet = TRUE,
-                        envir = new.env(parent = globalenv()))
+                        params = params, envir = new.env(parent = globalenv()))
       tinytex::pdflatex(file.path(tmp, "R-validation.tex"))
     } else {
-      quarto::quarto_render(input, quiet = TRUE, as_job = FALSE)
+      quarto::quarto_render(input, execute_params = params, quiet = TRUE, as_job = FALSE)
     }
     pdf <- file.path(tmp, "R-validation.pdf")
     expect_true(file.exists(pdf))
