@@ -1,4 +1,4 @@
-# rqualify (development version)
+# rqualify 1.2.1
 
 ## Major changes
 
