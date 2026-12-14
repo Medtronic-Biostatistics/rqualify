@@ -1,4 +1,7 @@
 ---
+params:
+  system_text: null
+  software: null
 format: typst
 editor: source
 ---
@@ -23,31 +26,43 @@ editor: source
 # Get R installation facts
 RVersionInfo <- R.Version()
 Version      <- RVersionInfo$version.string
-Arch         <- gsub("_", " ", RVersionInfo$arch)
-Platform     <- gsub("_", " ", RVersionInfo$platform)
+Arch         <- RVersionInfo$arch
+system_text <- params$system_text
+if (is.null(system_text)) system_text <- rqualify::system_report_text()
 ```
 
 ```{r codeexec, echo=FALSE}
-code_exec <- rqualify:::validation_output
-tool_versions <- rqualify:::validation_tool_versions("quarto")
+code_exec <- rqualify::validation_output
+report_file <- rqualify::suite_report_file
+tool_versions <- rqualify::validation_tool_versions("quarto")
+software <- params$software
+if (is.null(software)) software <- rqualify::rqualify_report_text(tool_versions)
 ```
 
 
 ```{=typst}
 #set align(center)
-#text(size: 12pt, weight: "bold")[Installation and Operational Qualification Testing For R Statistical Software]
-#text(size: 11pt, weight: "bold")[`r Version`]
+#text(size: 12pt, weight: "bold")[Installation and Operational Qualification Testing for R]
+#v(0.8in)
+```
 
-#text(size: 11pt, weight: "bold")[Architecture: `r Arch`]
+**`r Version`**
 
-#text(size: 11pt, weight: "bold")[Platform: `r Platform`]
+**Operating system:** `r system_text$operating_system`
 
-#v(12pt)
+**System name:** `r system_text$sysname` &nbsp; | &nbsp; **System release:** `r system_text$release`
 
-#text(size: 11pt, weight: "bold")[Date: `r Sys.Date()`]
+**R build platform:** `r system_text$r_platform`
 
+**Architecture:** `r Arch`
+
+**Qualification software:** rqualify `r software$version`
+
+**Date:** `r Sys.Date()`
+
+```{=typst}
 #set align(left)
-#v(12pt)
+#pagebreak()
 #show link: it => underline(text(fill: blue)[#it])
 #let forestgreen = rgb("228B22")
 
@@ -82,6 +97,7 @@ tool_versions <- rqualify:::validation_tool_versions("quarto")
   
   block(fill: luma(245), inset: 8pt, radius: 4pt, width: 100%, {
     set text(font: "DejaVu Sans Mono", size: 8pt)
+    set par(leading: 0.48em)
     for part in parts {
       if part.starts-with("COLOR_START:") {
         active-color = color-lookup.at(part.slice(12), default: black)
@@ -151,13 +167,11 @@ tool_versions <- rqualify:::validation_tool_versions("quarto")
 
 # Introduction
 
-The R software being tested in this report was downloaded from The Comprehensive R Archive Network (CRAN):
+This report was generated using the *rqualify* R package `r software$citation`.
 
-<http://cran.r-project.org/>
+`r software$reference`
 
-or a CRAN mirror:
-
-<http://cran.us.r-project.org/mirrors.html>
+R is available from the [Comprehensive R Archive Network (CRAN)](https://cran.r-project.org/) and its [mirrors](https://cran.r-project.org/mirrors.html).
 
 The R software was installed on this computer in a manner consistent with "The R Installation and Administration Manual" (the Manual) which is available from:
 
@@ -201,6 +215,22 @@ The output on the following pages of this report describe various technical char
 
 # Installation Qualification (IQ)
 
+## System information {#system-information}
+
+| Property | Reported value | R source |
+|:---------------------|:----------------------------------|:-------------------------|
+| Operating system | `r system_text$operating_system` | `sessionInfo()$running` |
+| System name | `r system_text$sysname` | `Sys.info()["sysname"]` |
+| System release | `r system_text$release` | `Sys.info()["release"]` |
+| R build platform | `r system_text$r_platform` | `R.version$platform` |
+| R session time zone | `r system_text$time_zone` | `TZ` or `Sys.timezone()` |
+
+`r rqualify::system_explanation(system_text$sysname)` The R build platform identifies the system for which R was compiled. Differences between these values do not, by themselves, indicate a qualification failure.
+
+R uses the time zone specified by `TZ` when set and the system time zone otherwise.
+
+## R installation and system details
+
 The following is the output of `R.home()`, showing where R was installed on this computer:
 
 ```{r rhome, echo=FALSE}
@@ -211,18 +241,17 @@ r_home <- paste0(R.home(), sep="\n")
 `r r_home`
 ```
 
-The following is the output of an `R --vanilla --file` subprocess from this R installation. The subprocess must exit successfully and emit an explicit completion result to pass Installation Qualification:
+Installation Qualification passes if a fresh R session (`R --vanilla --file`) exits successfully and reports `PASS`.
 
 ```{r rbanner, echo=FALSE}
-iq_run <- rqualify:::run_validation_suite("iq", "IQ-OQ-TestOutput")
-results0 <- paste(iq_run$output, collapse = "\n")
+iq_run <- rqualify::run_validation_suite("iq", "IQ-OQ-TestOutput")
 ```
 
-```
-`r results0`
+```{=typst}
+#highlight-with-map(read("IQ-OQ-TestOutput/rbannerOut.txt"))
 ```
 
-The following is the output of `Sys.info()`, defining some details about the current system upon which R is running and user information:
+`Sys.info()` reports the system and user details. The [system information table](#system-information) shows the system name and release alongside the operating system reported by `sessionInfo()`.
 
 ```{r rsysinfo, echo=FALSE}
 
@@ -336,7 +365,7 @@ close(fileConn)
 #raw(text, block: true)
 ```
 
-The following is the output of `sessionInfo()`, defining current R version, locale information and attached packages:
+`sessionInfo()` reports the R version, operating system, locale, time zone, and loaded packages. The [system information table](#system-information) explains how the "Running under" and "Platform" entries relate to `Sys.info()`.
 
 ```{r rsession, echo=FALSE}
 
@@ -442,20 +471,18 @@ cat(tool_versions$typst)
 
 # R Core Operational Qualification - System Tests (OQ)
 
+Locale and time zone settings can affect comparisons with reference files. Review any differences to assess their relevance to this installation. Each excerpt gives the number of lines omitted and the path to the full log.
+
 The following is the output of `testInstalledBasic(scope = "basic")`, which runs the installed basic system tests. Development and internet test scopes are not run:
 
 ```{r oq1, echo=FALSE}
-results1 <- rqualify:::run_validation_suite("basic", "IQ-OQ-TestOutput")
+results1 <- rqualify::run_validation_suite("basic", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
-#let text = read("IQ-OQ-TestOutput/CMDFile1Out.txt")
+#let text = read("`r report_file(results1)`")
 #highlight-with-map(text)
 ```
-
-The final line of the above output displays the status of running the above tests. `#statuscolor("PASS")`{=typst} indicates a successful running of the tests, a `#statuscolor("FAIL")`{=typst} would indicate that an error was detected during the running of the tests.
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 ```{=typst}
 #pagebreak()
@@ -466,17 +493,13 @@ There may be some tests where the result of performing a `diff` on two files tha
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "base", types = "examples", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Base package code examples:
 
 ```{r oq2, echo=FALSE}
-results2 <- rqualify:::run_validation_suite("base_examples", "IQ-OQ-TestOutput")
+results2 <- rqualify::run_validation_suite("base_examples", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
-#let text = read("IQ-OQ-TestOutput/CMDFile2Out.txt")
+#let text = read("`r report_file(results2)`")
 #highlight-with-map(text)
 ```
-
-The final line of the above output displays the status of running the above tests. `#statuscolor("PASS")`{=typst} indicates a successful running of the tests, a `#statuscolor("FAIL")`{=typst} would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 
 ```{=typst}
@@ -488,18 +511,14 @@ There may be some tests where the result of performing a `diff` on two files tha
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "base", types = "vignettes", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Base package vignette code examples:
 
 ```{r oq3, echo=FALSE}
-results3 <- rqualify:::run_validation_suite("base_vignettes", "IQ-OQ-TestOutput")
+results3 <- rqualify::run_validation_suite("base_vignettes", "IQ-OQ-TestOutput")
 ```
 
 
 ```{=typst}
-#let text = read("IQ-OQ-TestOutput/CMDFile3Out.txt")
+#let text = read("`r report_file(results3)`")
 #highlight-with-map(text)
 ```
-
-The final line of the above output displays the status of running the above tests. `#statuscolor("PASS")`{=typst} indicates a successful running of the tests, a `#statuscolor("FAIL")`{=typst} would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 ```{=typst}
 #pagebreak()
@@ -510,17 +529,13 @@ There may be some tests where the result of performing a `diff` on two files tha
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "recommended", types = "examples", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Recommended package code examples:
 
 ```{r oq4, echo=FALSE}
-results4 <- rqualify:::run_validation_suite("recommended_examples", "IQ-OQ-TestOutput")
+results4 <- rqualify::run_validation_suite("recommended_examples", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
-#let text = read("IQ-OQ-TestOutput/CMDFile4Out.txt")
+#let text = read("`r report_file(results4)`")
 #highlight-with-map(text)
 ```
-
-The final line of the above output displays the status of running the above tests. `#statuscolor("PASS")`{=typst} indicates a successful running of the tests, a `#statuscolor("FAIL")`{=typst} would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 ```{=typst}
 #pagebreak()
@@ -531,17 +546,13 @@ There may be some tests where the result of performing a `diff` on two files tha
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "recommended", types = "vignettes", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Recommended package vignette code examples:
 
 ```{r oq5, echo=FALSE}
-results5 <- rqualify:::run_validation_suite("recommended_vignettes", "IQ-OQ-TestOutput")
+results5 <- rqualify::run_validation_suite("recommended_vignettes", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
-#let text = read("IQ-OQ-TestOutput/CMDFile5Out.txt")
+#let text = read("`r report_file(results5)`")
 #highlight-with-map(text)
 ```
-
-The final line of the above output displays the status of running the above tests. `#statuscolor("PASS")`{=typst} indicates a successful running of the tests, a `#statuscolor("FAIL")`{=typst} would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 ```{=typst}
 #pagebreak()
@@ -552,17 +563,13 @@ There may be some tests where the result of performing a `diff` on two files tha
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "base", types = "tests", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Base package code tests:
 
 ```{r oq6, echo=FALSE}
-results6 <- rqualify:::run_validation_suite("base_tests", "IQ-OQ-TestOutput")
+results6 <- rqualify::run_validation_suite("base_tests", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
-#let text = read("IQ-OQ-TestOutput/CMDFile6Out.txt")
+#let text = read("`r report_file(results6)`")
 #highlight-with-map(text)
 ```
-
-The final line of the above output displays the status of running the above tests. `#statuscolor("PASS")`{=typst} indicates a successful running of the tests, a `#statuscolor("FAIL")`{=typst} would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 ```{=typst}
 #pagebreak()
@@ -573,17 +580,13 @@ There may be some tests where the result of performing a `diff` on two files tha
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "recommended", types = "tests", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Recommended package code tests:
 
 ```{r oq7, echo=FALSE}
-results7 <- rqualify:::run_validation_suite("recommended_tests", "IQ-OQ-TestOutput")
+results7 <- rqualify::run_validation_suite("recommended_tests", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
-#let text = read("IQ-OQ-TestOutput/CMDFile7Out.txt")
+#let text = read("`r report_file(results7)`")
 #highlight-with-map(text)
 ```
-
-The final line of the above output displays the status of running the above tests. `#statuscolor("PASS")`{=typst} indicates a successful running of the tests, a `#statuscolor("FAIL")`{=typst} would indicate that an error was detected during the running of the tests. 
-
-There may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant and may be dependent upon locale settings. Any such differences displayed in the above output should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
 
 ```{=typst}
 #pagebreak()
@@ -592,7 +595,7 @@ There may be some tests where the result of performing a `diff` on two files tha
 # Summary of Findings
 
 ```{r rsummary, echo=FALSE}
-res_summ <- rqualify:::summarise_validation_runs(
+res_summ <- rqualify::summarise_validation_runs(
   list(iq_run, results1, results2, results3, results4, results5, results6, results7)
 )
 SystemResults <- res_summ$system_results[-1]
@@ -606,19 +609,19 @@ The following table presents the results of the various tests performed in the p
 
 The column labeled `System Results` records whether the individual test subprocess exited with status zero (`#statuscolor("PASS")`{=typst}) or returned a nonzero or unavailable exit status (`#statuscolor("FAIL")`{=typst}) in the execution of the program.
 
-The column labeled `Test Results` is an indication that the test suites themselves either passed (`#statuscolor("PASS")`{=typst}) or failed (`#statuscolor("FAIL")`{=typst}) and should be consistent with the final line output for each section of tests. As noted previously, there may be some tests where the result of performing a `diff` on two files that were being compared demonstrate a content difference that may or may not be relevant. These differences, if present, may or may not be based upon system settings such as locale. Any such differences displayed in the prior sections should be reviewed in detail to determine their relevance to the Operational Qualification of this R installation.
+A suite receives `PASS` in the `Test Results` column only if the R process exits successfully and reports a single passing result. Review any differences from the reference output, even when the suite passes.
 
 The result for **Installation Qualification** is listed in the `Test Results` column only. The result will be `#statuscolor("PASS")`{=typst} if the R subprocess exited successfully and emitted an explicit completion result, otherwise the result will be `#statuscolor("FAIL")`{=typst}.
 
 ```{=typst}
 #figure(
   table(
-    columns: (6fr, 1fr, 1fr),
+    columns: (1fr, auto, auto),
     inset: 8pt,
     align: left,
     
     // Header
-    [*Test suite*], [*System results*], [*Test results*],
+    [*Test suite*], [*System \ results*], [*Test \ results*],
   
     // Rows
     [Installation Qualification], [NA], [#statuscolor("`r IQResults`")], 

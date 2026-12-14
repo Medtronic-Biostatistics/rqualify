@@ -28,7 +28,11 @@
 #'   internet test scopes are not run. Base and recommended package examples,
 #'   vignettes, and tests are checked separately.
 #'
-#'   The output includes the report source, subprocess scripts and logs,
+#'   For comparisons longer than 20 lines, the PDF shows the first and last
+#'   changes, the number of lines omitted, and the path to the full log.
+#'   Failed suites and comparisons with warnings or errors appear in full.
+#'
+#'   The output includes the report source, R scripts, logs,
 #'   \code{IQ-OQ-TestOutput/test_summary.csv}, and \code{validation_result.rds}.
 #'   Failed qualification, missing summaries, and invalid summaries produce
 #'   warnings. Inspect the returned details or saved results to distinguish
@@ -40,8 +44,17 @@
 #'   \code{status} (\code{"ok"}, \code{"fail"}, \code{"missing"}, or
 #'   \code{"invalid"}), the per-suite \code{summary}, \code{output_dir},
 #'   artifact paths in \code{files}, \code{engine}, \code{core_test_scope},
-#'   R and tool \code{versions}, and start and finish times. This list is also
-#'   saved as \code{validation_result.rds} for either return mode.
+#'   R and tool \code{versions}, \code{system}, and start and finish times.
+#'   The title page shows the package version (\code{versions$rqualify}).
+#'   The results also record the Git commit in \code{versions$rqualify_sha}
+#'   (\code{NA} if unavailable). The report omits the commit.
+#'
+#'   The \code{system} list gives the operating system from
+#'   \code{sessionInfo()} (\code{operating_system}), the system name and release
+#'   from \code{Sys.info()} (\code{sysname} and \code{release}), the platform
+#'   for which R was built (\code{r_platform}), and the time zone of the
+#'   R session used for testing (\code{time_zone}). The full result is saved
+#'   as \code{validation_result.rds} for either return mode.
 #'
 #' @examples
 #' \dontrun{
@@ -54,6 +67,8 @@
 #' result <- rqualify(destination, engine = "quarto", details = TRUE)
 #' result$status
 #' result$summary
+#' result$versions
+#' result$system
 #' }
 #'
 #' @importFrom rmarkdown render pandoc_version
@@ -97,6 +112,7 @@ rqualify <- function(path_save,
     Sys.setenv(QUARTO_R = file.path(R.home("bin"), "Rscript"))
   }
   versions <- validation_tool_versions(engine)
+  system_info <- validation_system_info()
   started <- Sys.time()
   paths <- setup_validation_dirs(path_save)
   
@@ -104,10 +120,12 @@ rqualify <- function(path_save,
     path_rvalidation = paths$path_rvalidation,
     render_latex     = render_latex,
     engine           = engine,
-    verbose          = verbose
+    verbose          = verbose,
+    system_info      = system_info,
+    versions         = versions
   )
   
-  result <- collect_validation_result(paths, engine, versions, started)
+  result <- collect_validation_result(paths, engine, versions, started, system_info)
   saveRDS(result, result$files$metadata)
   check_validation_results(paths$path_rvalidation)
   if (details) result else paths$path_rvalidation

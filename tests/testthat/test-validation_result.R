@@ -1,3 +1,70 @@
+test_that("system details identify the running OS separately from the R build", {
+  info <- validation_system_info()
+  expect_identical(info, list(
+    operating_system = as.character(utils::sessionInfo()$running)[1L],
+    sysname = Sys.info()[["sysname"]],
+    release = Sys.info()[["release"]],
+    r_platform = R.version$platform,
+    time_zone = if (nzchar(Sys.getenv("TZ"))) Sys.getenv("TZ") else Sys.timezone()
+  ))
+  expect_match(system_explanation("Darwin"), "Darwin kernel")
+  expect_match(system_explanation("Linux"), "Linux kernel")
+  expect_match(system_explanation("Windows"), "Windows 11")
+  expect_identical(system_explanation("SunOS"), system_explanation(NA_character_))
+})
+
+test_that("the system time zone is recorded when TZ is unset", {
+  withr::local_envvar(TZ = NA_character_)
+  local_mocked_bindings(Sys.timezone = function() "Europe/London", .package = "base")
+  expect_identical(validation_system_info()$time_zone, "Europe/London")
+})
+
+test_that("missing and special values are formatted only for the report", {
+  info <- validation_system_info(NULL, c(sysname = "Linux", release = " "), "x86_64-pc-linux-gnu")
+  text <- system_report_text(info)
+  expect_identical(text$operating_system, "Not reported")
+  expect_identical(text$release, "Not reported")
+  expect_identical(text$r_platform, "x86\\_64-pc-linux-gnu")
+  expect_identical(info$operating_system, NA_character_)
+  expect_identical(info$r_platform, "x86_64-pc-linux-gnu")
+})
+
+test_that("the software reference uses the recorded version, package authors, and citation year", {
+  description <- utils::packageDescription("rqualify")
+  description[["Date/Publication"]] <- "2024-10-09 12:00:00 UTC"
+  versions <- list(rqualify = "1.2.3.9000", rqualify_sha = strrep("0123456789", 4))
+  description$RemoteType <- "github"
+  description$RemoteHost <- "api.github.com"
+  description$RemoteSha <- versions$rqualify_sha
+  software <- rqualify_report_text(versions, description)
+  expect_identical(software$version, versions$rqualify)
+  expect_identical(software$citation, "(Musgrove, Hickey, and Schwartz, 2024)")
+  expect_match(software$reference, "Musgrove D, Hickey G, Schwartz M (2024)", fixed = TRUE)
+  expect_match(software$reference, description$Title, fixed = TRUE)
+  expect_match(software$reference, "R package version 1.2.3.9000.", fixed = TRUE)
+  expect_match(software$reference, "<https://CRAN.R-project.org/package=rqualify>", fixed = TRUE)
+  expect_false(any(grepl(versions$rqualify_sha, unlist(software), fixed = TRUE)))
+  expect_false(any(grepl("commit", unlist(software), ignore.case = TRUE)))
+
+  description$RemoteSha <- NULL
+  versions$rqualify_sha <- NA_character_
+  expect_identical(rqualify_report_text(versions, description), software)
+
+  description[c("Date/Publication", "Date", "Packaged")] <- NULL
+  expect_silent(undated <- rqualify_report_text(versions, description))
+  expect_match(undated$citation, "n.d.", fixed = TRUE)
+  expect_match(undated$reference, "(n.d.)", fixed = TRUE)
+})
+
+test_that("the Git commit comes from the installed package when available", {
+  sha <- strrep("abcdef01", 5)
+  expect_identical(rqualify_sha(list(RemoteSha = sha, GithubSHA1 = "abcdef0")), sha)
+  expect_identical(rqualify_sha(list(GithubSHA1 = sha)), sha)
+  expect_identical(rqualify_sha(list(git_last_commit = sha)), sha)
+  expect_identical(rqualify_sha(list(RemoteSha = "HEAD")), NA_character_)
+  expect_identical(rqualify_sha(list()), NA_character_)
+})
+
 test_that("version probes use the first output line and reject failed commands", {
   r <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "R.exe" else "R")
   expect_true(startsWith(command_version(r), R.version$version.string))
@@ -41,6 +108,7 @@ test_that("Quarto version metadata comes from its selected bundled tools", {
   expect_identical(result$R, as.character(getRversion()))
   expect_identical(result$R_home, normalizePath(R.home(), winslash = "/"))
   expect_identical(result$rqualify, as.character(utils::packageVersion("rqualify")))
+  expect_identical(result$rqualify_sha, rqualify_sha(utils::packageDescription("rqualify")))
 })
 
 test_that("LaTeX version metadata records unavailable optional tools", {
@@ -67,7 +135,8 @@ test_that("result metadata only reports artifacts that exist", {
   paths <- list(path_rvalidation = tmp)
   versions <- list(R = as.character(getRversion()))
   started <- Sys.time()
-  result <- collect_validation_result(paths, "latex", versions, started)
+  system_info <- validation_system_info()
+  result <- collect_validation_result(paths, "latex", versions, started, system_info)
   expect_identical(result$status, "missing")
   expect_null(result$summary)
   expect_null(result$files$source)
@@ -77,7 +146,7 @@ test_that("result metadata only reports artifacts that exist", {
 
   file.create(file.path(tmp, c("R-validation.qmd", "R-validation.pdf")))
   write_test_summary(tmp)
-  result <- collect_validation_result(paths, "quarto", versions, started)
+  result <- collect_validation_result(paths, "quarto", versions, started, system_info)
   expect_identical(result$status, "ok")
   expect_identical(result$files$source, file.path(tmp, "R-validation.qmd"))
   expect_identical(result$files$pdf, file.path(tmp, "R-validation.pdf"))

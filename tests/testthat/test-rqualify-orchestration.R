@@ -3,8 +3,11 @@ mock_report <- function(summary = passing_summary(), env = parent.frame()) {
     setup_pandoc_env = function(...) NULL,
     setup_tinytex_env = function(...) NULL,
     setup_quarto_env = function() NULL,
-    validation_tool_versions = function(engine) list(R = as.character(getRversion()), engine = engine),
-    render_validation = function(path_rvalidation, engine, render_latex, verbose) {
+    validation_tool_versions = function(engine) list(R = as.character(getRversion()), engine = engine,
+                                                      rqualify = "1.2.3.9000", rqualify_sha = "abcdef0"),
+    render_validation = function(path_rvalidation, engine, render_latex, verbose, system_info, versions) {
+      expect_identical(versions$rqualify, "1.2.3.9000")
+      expect_identical(versions$rqualify_sha, "abcdef0")
       write_test_summary(path_rvalidation, summary)
       file.create(file.path(path_rvalidation, if (render_latex || engine == "quarto") "R-validation.pdf" else "R-validation.tex"))
     }, .env = env
@@ -14,6 +17,7 @@ mock_report <- function(summary = passing_summary(), env = parent.frame()) {
 test_that("default return stays a path and detailed results preserve evidence", {
   local_r_tests_dir_exists()
   mock_report()
+  withr::local_envvar(TZ = "America/New_York")
   tmp <- withr::local_tempdir()
   result <- rqualify(tmp, verbose = FALSE)
   expect_identical(result, file.path(normalizePath(tmp, winslash = "/"), "R-validation"))
@@ -21,6 +25,12 @@ test_that("default return stays a path and detailed results preserve evidence", 
   expect_s3_class(saved, "rqualify_result")
   expect_identical(saved$status, "ok")
   expect_identical(saved$core_test_scope, "basic")
+  expect_identical(saved$system, validation_system_info())
+  expect_identical(saved$versions$rqualify, "1.2.3.9000")
+  expect_identical(saved$versions$rqualify_sha, "abcdef0")
+  expect_identical(saved$system$time_zone, "America/New_York")
+  expect_identical(system_report_text(saved$system)$time_zone, "America/New\\_York")
+  expect_identical(Sys.getenv("TZ"), "America/New_York")
   expect_equal(saved$summary, passing_summary())
   expect_true(file.exists(saved$files$pdf))
 
@@ -29,7 +39,27 @@ test_that("default return stays a path and detailed results preserve evidence", 
   expect_s3_class(detailed, "rqualify_result")
   expect_identical(detailed$engine, "quarto")
   expect_identical(detailed$versions$engine, "quarto")
+  expect_identical(detailed$system, saved$system)
   expect_equal(readRDS(detailed$files$metadata), detailed)
+})
+
+test_that("different Windows labels are retained in the report and results without changing status", {
+  local_r_tests_dir_exists()
+  mock_report()
+  windows <- validation_system_info("Windows 11 x64 (build 26100)",
+                                    c(sysname = "Windows", release = "10 x64"), "x86_64-w64-mingw32")
+  local_mocked_bindings(
+    validation_system_info = function() windows,
+    render_validation = function(path_rvalidation, system_info, ...) {
+      expect_identical(system_info$operating_system, "Windows 11 x64 (build 26100)")
+      expect_identical(system_info$release, "10 x64")
+      write_test_summary(path_rvalidation)
+    }
+  )
+  result <- rqualify(withr::local_tempdir(), details = TRUE, verbose = FALSE)
+  expect_identical(result$status, "ok")
+  expect_identical(result$system, windows)
+  expect_identical(readRDS(result$files$metadata)$system, windows)
 })
 
 test_that("Quarto bypasses LaTeX and standalone Pandoc setup and restores its environment", {
