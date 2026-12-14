@@ -43,6 +43,9 @@ validation_system_info <- function(running = utils::osVersion, info = Sys.info()
   )
 }
 
+#' @rdname system_report_text
+#' @param sysname System name, for example \code{Sys.info()[["sysname"]]}.
+#' @export
 system_explanation <- function(sysname) {
   switch(sysname,
     Darwin = "Darwin is the system name for macOS. The Darwin kernel and macOS use different release numbers.",
@@ -52,9 +55,30 @@ system_explanation <- function(sysname) {
   )
 }
 
-# Quarto parameters cannot contain NA. Keep missing values in the saved
-# results and use plain text for display in both report formats.
+#' Format system information for a qualification report
+#'
+#' Prepare the operating system, system name and release, R build platform,
+#' and session time zone for display in R Markdown or Quarto.
+#'
+#' @param info Named list of system details, such as the \code{system} entry
+#'   returned by \code{\link{rqualify}()} with \code{details = TRUE}.
+#'   Defaults to the current R session.
+#'
+#' @return \code{system_report_text()} returns a list with the same names as
+#'   \code{info}, with Markdown punctuation escaped and missing or empty
+#'   values shown as \code{"Not reported"}.
+#'
+#'   \code{system_explanation()} returns a character string explaining how
+#'   the system name and release relate to the operating system.
+#'
+#' @examples
+#' info <- system_report_text()
+#' writeLines(strwrap(system_explanation(info$sysname), width = 65))
+#'
+#' @order 1
+#' @export
 system_report_text <- function(info = validation_system_info()) {
+  # Quarto parameters cannot contain NA. Keep missing values in the saved results.
   lapply(info, function(value) {
     if (!length(value) || is.na(value) || !nzchar(trimws(value))) return("Not reported")
     gsub("(?=[[:punct:]])(?![().,:/-])", "\\\\", value, perl = TRUE)

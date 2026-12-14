@@ -64,9 +64,13 @@ suite_report_lines <- function(run) {
   c(output[seq_len(compare[1L] - 1L)], unlist(parts, use.names = FALSE))
 }
 
-# The LaTeX source must still compile later when render_latex = FALSE.
-# Both renderers read the listing as plain text, separate from report code.
+#' @rdname run_validation_suite
+#' @param run Result of \code{run_validation_suite()} with its log in
+#'   \code{IQ-OQ-TestOutput} under the current working directory.
+#' @order 4
+#' @export
 suite_report_file <- function(run) {
+  # Keep any excerpt on disk so the LaTeX source can be compiled later.
   path <- file.path("IQ-OQ-TestOutput", basename(run$log))
   lines <- suite_report_lines(run)
   if (identical(lines, run$output)) return(path)

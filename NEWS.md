@@ -1,10 +1,18 @@
 # rqualify (development version)
 
+## Major changes
+
+- Both report formats now show the operating system, system name, system release, R build platform, and R session time zone. The Installation Qualification section explains why system names and versions can differ on Windows, macOS, and Linux. All five values are available in `result$system` with `details = TRUE` and in `validation_result.rds` (#74).
+
+- Exported and documented eight functions for preparing custom qualification reports. The report templates and vignette now call these functions directly, for example `rqualify::run_validation_suite()`.
+
+## Minor changes
+
 - Both report formats now show the `rqualify` version on the title page and cite the package with a link to CRAN in the Introduction. The results record the Git commit in `result$versions$rqualify_sha` when available.
 
-- Both report formats now show the operating system, system name, system release, and R build platform together. The Installation Qualification section explains why the names and versions can differ on Windows, macOS, and Linux. These details are also available in `result$system` when using `details = TRUE` and in `validation_result.rds` (#74).
+- For file comparisons longer than 20 lines in passing suites, the PDF can show the first and last changes and the path to the complete log. Failed suites and comparisons with warnings or errors appear in full.
 
-- The PDF now abbreviates file comparisons longer than 20 lines in passing suites and identifies the complete log. Both reports and `result$system$time_zone` record the R session time zone.
+- Clarified the scope of installation and operational qualification in the README and vignettes. Added links to regulatory guidance and resources for assessing contributed R packages in the Background vignette.
 
 # rqualify 1.2.0
 

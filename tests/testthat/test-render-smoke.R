@@ -1,23 +1,40 @@
+test_that("both report templates use exported rqualify functions", {
+  exports <- paste0("rqualify::", getNamespaceExports("rqualify"))
+  for (ext in c("Rmd", "qmd")) {
+    file <- system.file("qualify_r", paste0("R-validation.", ext), package = "rqualify")
+    template <- readLines(file)
+    calls <- unlist(regmatches(template, gregexpr("rqualify::+[[:alnum:]_.]+", template)))
+    expect_identical(setdiff(calls, exports), character())
+    expect_equal(sum(calls == "rqualify::run_validation_suite"), 8L)
+  }
+})
+
 # Opt-in integration tests compile the real templates using short subprocess
 # fixtures. The full installed-R test suites are intentionally not run in CI.
+smoke_suite <- function(suite, folder_output) {
+  # Replace only the code executed by each suite. Both renderers still call
+  # the exported function and read the logs it produces.
+  testthat::local_mocked_bindings(
+    validation_suite_code = function(suite, folder_output) {
+      if (suite == "basic") return("stop('deliberate smoke-test crash')")
+      c(
+        "options(echo = FALSE)",
+        if (suite == "base_examples") {
+          'writeLines(c("  comparing a to b ... NOTE", rep(c("1c1", "< old", "---", "> new"), 6L)))'
+        },
+        'writeLines("Test suite result: PASS")'
+      )
+    },
+    .package = "rqualify"
+  )
+  rqualify::run_validation_suite(suite, folder_output)
+}
+
 smoke_template <- function(engine, path) {
   ext <- if (engine == "latex") "Rmd" else "qmd"
   template <- readLines(system.file("qualify_r", paste0("R-validation.", ext), package = "rqualify"))
-  template <- gsub("rqualify:::run_validation_suite", "smoke_suite", template, fixed = TRUE)
-  fixture <- c(
-    "smoke_suite <- function(suite, folder_output) {",
-    '  index <- match(suite, names(rqualify:::validation_suites())) - 1L',
-    '  code <- if (suite == "basic") "stop(\'deliberate smoke-test crash\')" else rqualify:::validation_suite_code("iq", folder_output)',
-    '  run <- rqualify:::run_validation_code(code, if (index == 0L) "rbanner" else paste0("CMDFile", index), folder_output)',
-    '  if (suite == "base_examples") {',
-    '    diff <- c("  comparing a to b ... NOTE", rep(c("1c1", "< old", "---", "> new"), 6L))',
-    '    run$output <- c(diff, run$output)',
-    '    writeLines(run$output, run$log)',
-    '  }',
-    "  run$suite <- suite",
-    "  run",
-    "}"
-  )
+  template <- gsub("rqualify::run_validation_suite", "smoke_suite", template, fixed = TRUE)
+  fixture <- c("smoke_suite <-", deparse(smoke_suite))
   start <- grep("^```\\{r codeexec,", template)
   template <- append(template, fixture, after = start)
   input <- file.path(path, paste0("R-validation.", ext))

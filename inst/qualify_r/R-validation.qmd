@@ -28,15 +28,15 @@ RVersionInfo <- R.Version()
 Version      <- RVersionInfo$version.string
 Arch         <- RVersionInfo$arch
 system_text <- params$system_text
-if (is.null(system_text)) system_text <- rqualify:::system_report_text()
+if (is.null(system_text)) system_text <- rqualify::system_report_text()
 ```
 
 ```{r codeexec, echo=FALSE}
-code_exec <- rqualify:::validation_output
-report_file <- rqualify:::suite_report_file
-tool_versions <- rqualify:::validation_tool_versions("quarto")
+code_exec <- rqualify::validation_output
+report_file <- rqualify::suite_report_file
+tool_versions <- rqualify::validation_tool_versions("quarto")
 software <- params$software
-if (is.null(software)) software <- rqualify:::rqualify_report_text(tool_versions)
+if (is.null(software)) software <- rqualify::rqualify_report_text(tool_versions)
 ```
 
 
@@ -225,7 +225,7 @@ The output on the following pages of this report describe various technical char
 | R build platform | `r system_text$r_platform` | `R.version$platform` |
 | R session time zone | `r system_text$time_zone` | `TZ` or `Sys.timezone()` |
 
-`r rqualify:::system_explanation(system_text$sysname)` The R build platform identifies the system for which R was compiled. Differences between these values do not, by themselves, indicate a qualification failure.
+`r rqualify::system_explanation(system_text$sysname)` The R build platform identifies the system for which R was compiled. Differences between these values do not, by themselves, indicate a qualification failure.
 
 R uses the time zone specified by `TZ` when set and the system time zone otherwise.
 
@@ -244,7 +244,7 @@ r_home <- paste0(R.home(), sep="\n")
 Installation Qualification passes if a fresh R session (`R --vanilla --file`) exits successfully and reports `PASS`.
 
 ```{r rbanner, echo=FALSE}
-iq_run <- rqualify:::run_validation_suite("iq", "IQ-OQ-TestOutput")
+iq_run <- rqualify::run_validation_suite("iq", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
@@ -476,7 +476,7 @@ Locale and time zone settings can affect comparisons with reference files. Revie
 The following is the output of `testInstalledBasic(scope = "basic")`, which runs the installed basic system tests. Development and internet test scopes are not run:
 
 ```{r oq1, echo=FALSE}
-results1 <- rqualify:::run_validation_suite("basic", "IQ-OQ-TestOutput")
+results1 <- rqualify::run_validation_suite("basic", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
@@ -493,7 +493,7 @@ results1 <- rqualify:::run_validation_suite("basic", "IQ-OQ-TestOutput")
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "base", types = "examples", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Base package code examples:
 
 ```{r oq2, echo=FALSE}
-results2 <- rqualify:::run_validation_suite("base_examples", "IQ-OQ-TestOutput")
+results2 <- rqualify::run_validation_suite("base_examples", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
@@ -511,7 +511,7 @@ results2 <- rqualify:::run_validation_suite("base_examples", "IQ-OQ-TestOutput")
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "base", types = "vignettes", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Base package vignette code examples:
 
 ```{r oq3, echo=FALSE}
-results3 <- rqualify:::run_validation_suite("base_vignettes", "IQ-OQ-TestOutput")
+results3 <- rqualify::run_validation_suite("base_vignettes", "IQ-OQ-TestOutput")
 ```
 
 
@@ -529,7 +529,7 @@ results3 <- rqualify:::run_validation_suite("base_vignettes", "IQ-OQ-TestOutput"
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "recommended", types = "examples", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Recommended package code examples:
 
 ```{r oq4, echo=FALSE}
-results4 <- rqualify:::run_validation_suite("recommended_examples", "IQ-OQ-TestOutput")
+results4 <- rqualify::run_validation_suite("recommended_examples", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
@@ -546,7 +546,7 @@ results4 <- rqualify:::run_validation_suite("recommended_examples", "IQ-OQ-TestO
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "recommended", types = "vignettes", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Recommended package vignette code examples:
 
 ```{r oq5, echo=FALSE}
-results5 <- rqualify:::run_validation_suite("recommended_vignettes", "IQ-OQ-TestOutput")
+results5 <- rqualify::run_validation_suite("recommended_vignettes", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
@@ -563,7 +563,7 @@ results5 <- rqualify:::run_validation_suite("recommended_vignettes", "IQ-OQ-Test
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "base", types = "tests", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Base package code tests:
 
 ```{r oq6, echo=FALSE}
-results6 <- rqualify:::run_validation_suite("base_tests", "IQ-OQ-TestOutput")
+results6 <- rqualify::run_validation_suite("base_tests", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
@@ -580,7 +580,7 @@ results6 <- rqualify:::run_validation_suite("base_tests", "IQ-OQ-TestOutput")
 The following is the output of `testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "recommended", types = "tests", errorsAreFatal = FALSE)`, which runs a series of operational tests of the R Recommended package code tests:
 
 ```{r oq7, echo=FALSE}
-results7 <- rqualify:::run_validation_suite("recommended_tests", "IQ-OQ-TestOutput")
+results7 <- rqualify::run_validation_suite("recommended_tests", "IQ-OQ-TestOutput")
 ```
 
 ```{=typst}
@@ -595,7 +595,7 @@ results7 <- rqualify:::run_validation_suite("recommended_tests", "IQ-OQ-TestOutp
 # Summary of Findings
 
 ```{r rsummary, echo=FALSE}
-res_summ <- rqualify:::summarise_validation_runs(
+res_summ <- rqualify::summarise_validation_runs(
   list(iq_run, results1, results2, results3, results4, results5, results6, results7)
 )
 SystemResults <- res_summ$system_results[-1]

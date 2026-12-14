@@ -63,6 +63,13 @@ run_validation_code <- function(code_block, file_prefix, folder_output) {
   )
 }
 
+#' @rdname run_validation_suite
+#' @param code_block Character vector of R code to run in a fresh R session.
+#'   Use only trusted code.
+#' @param file_prefix File name prefix for the script and its output. For
+#'   example, \code{"sysinfo"} produces \code{sysinfo.R} and \code{sysinfoOut.txt}.
+#' @order 3
+#' @export
 validation_output <- function(code_block, file_prefix, folder_output) {
   result <- run_validation_code(code_block, file_prefix, folder_output)
   if (!isTRUE(result$exit_status == 0L)) {
@@ -104,6 +111,44 @@ validation_suite_code <- function(suite, folder_output) {
   )
 }
 
+#' Run and summarise R qualification tests
+#'
+#' These functions support custom qualification reports. Use
+#' \code{\link{rqualify}()} to generate a complete report.
+#'
+#' @param suite Name of the suite to run. Use \code{"iq"} to check that a
+#'   fresh R session starts and completes successfully, or \code{"basic"}
+#'   for R's basic system tests. For package suites, combine \code{"base_"}
+#'   or \code{"recommended_"} with \code{"examples"}, \code{"vignettes"},
+#'   or \code{"tests"}. For example, \code{"recommended_tests"} runs the
+#'   tests supplied with the recommended packages.
+#' @param folder_output Existing, writable directory for the R scripts and
+#'   logs. Use a fresh directory for each qualification. Running the same
+#'   suite again replaces its script and log.
+#'
+#' @return \code{run_validation_suite()} returns a list containing the suite
+#'   name, output, exit status, completion indicator, system and test results,
+#'   paths to the script and log, and elapsed time in seconds.
+#'
+#'   \code{summarise_validation_runs()} returns a data frame with one row per
+#'   suite in report order. The system result is \code{NA} for \code{"iq"}.
+#'
+#'   \code{validation_output()} returns the output of the supplied R code
+#'   as a character vector. It stops with an error if the R session fails.
+#'
+#'   \code{suite_report_file()} returns the relative path to the log or to
+#'   an excerpt for a passing suite with long file comparisons. The original
+#'   log is retained.
+#'
+#' @examples
+#' folder <- tempfile()
+#' dir.create(folder)
+#' iq <- run_validation_suite("iq", folder)
+#' iq$test_results
+#' unlink(folder, recursive = TRUE)
+#'
+#' @order 1
+#' @export
 run_validation_suite <- function(suite, folder_output) {
   suite <- match.arg(suite, names(validation_suites()))
   index <- match(suite, names(validation_suites())) - 1L
@@ -116,6 +161,11 @@ run_validation_suite <- function(suite, folder_output) {
   result
 }
 
+#' @rdname run_validation_suite
+#' @param runs List of results from \code{run_validation_suite()}, one for
+#'   each of the eight suites, in any order.
+#' @order 2
+#' @export
 summarise_validation_runs <- function(runs) {
   ids <- vapply(runs, `[[`, character(1), "suite")
   if (anyDuplicated(ids) || !setequal(ids, names(validation_suites()))) {
