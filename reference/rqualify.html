@@ -110,8 +110,16 @@ just the output directory. Defaults to FALSE for compatibility.</p></dd>
   <code>status</code> (<code>"ok"</code>, <code>"fail"</code>, <code>"missing"</code>, or
   <code>"invalid"</code>), the per-suite <code>summary</code>, <code>output_dir</code>,
   artifact paths in <code>files</code>, <code>engine</code>, <code>core_test_scope</code>,
-  R and tool <code>versions</code>, and start and finish times. This list is also
-  saved as <code>validation_result.rds</code> for either return mode.</p>
+  R and tool <code>versions</code>, <code>system</code>, and start and finish times.
+  The title page shows the package version (<code>versions$rqualify</code>).
+  The results also record the Git commit in <code>versions$rqualify_sha</code>
+  (<code>NA</code> if unavailable). The report omits the commit.</p>
+<p>The <code>system</code> list gives the operating system from
+  <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> (<code>operating_system</code>), the system name and release
+  from <code><a href="https://rdrr.io/r/base/Sys.info.html" class="external-link">Sys.info()</a></code> (<code>sysname</code> and <code>release</code>), the platform
+  for which R was built (<code>r_platform</code>), and the time zone of the
+  R session used for testing (<code>time_zone</code>). The full result is saved
+  as <code>validation_result.rds</code> for either return mode.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -125,7 +133,10 @@ just the output directory. Defaults to FALSE for compatibility.</p></dd>
   use <code>tools::testInstalledBasic(scope = "basic")</code>; development and
   internet test scopes are not run. Base and recommended package examples,
   vignettes, and tests are checked separately.</p>
-<p>The output includes the report source, subprocess scripts and logs,
+<p>For comparisons longer than 20 lines, the PDF shows the first and last
+  changes, the number of lines omitted, and the path to the full log.
+  Failed suites and comparisons with warnings or errors appear in full.</p>
+<p>The output includes the report source, R scripts, logs,
   <code>IQ-OQ-TestOutput/test_summary.csv</code>, and <code>validation_result.rds</code>.
   Failed qualification, missing summaries, and invalid summaries produce
   warnings. Inspect the returned details or saved results to distinguish
@@ -145,6 +156,8 @@ just the output directory. Defaults to FALSE for compatibility.</p></dd>
 <span class="r-in"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="op">(</span><span class="va">destination</span>, engine <span class="op">=</span> <span class="st">"quarto"</span>, details <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">result</span><span class="op">$</span><span class="va">status</span></span></span>
 <span class="r-in"><span><span class="va">result</span><span class="op">$</span><span class="va">summary</span></span></span>
+<span class="r-in"><span><span class="va">result</span><span class="op">$</span><span class="va">versions</span></span></span>
+<span class="r-in"><span><span class="va">result</span><span class="op">$</span><span class="va">system</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

@@ -4,7 +4,8 @@
 
 - [Background](https://medtronic-biostatistics.github.io/rqualify/articles/background.md):
 
-  Background.
+  What the rqualify report covers and how it supports software
+  validation in clinical trials.
 
 - [Qualification
   Details](https://medtronic-biostatistics.github.io/rqualify/articles/details.md):

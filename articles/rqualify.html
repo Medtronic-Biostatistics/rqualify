@@ -85,13 +85,12 @@
 
     
     
-<p>The primary goal of rqualify is to ease the R software validation
-steps required for regulatory submissions. The <code>rqualify</code>
-function automates the generation of a validation document that can be
-used to demonstrate that an R environment is suitable for use in a
-regulated setting.</p>
-<p>Once the <code>rqualify</code> package is installed, executing the
-validation script is as simple as running the function:</p>
+<p>The <code>rqualify</code> package generates an Installation
+Qualification (IQ) and Operational Qualification (OQ) report for an R
+installation. It records the computing environment and the results of
+tests on R and its base and recommended packages. See <a href="background.html">Background</a> for the scope of the report and
+its role in software validation.</p>
+<p>To generate a report, run the following code.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/Medtronic-Biostatistics/rqualify" class="external-link">rqualify</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/rqualify.html">rqualify</a></span><span class="op">(</span>path_save <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -120,8 +119,8 @@ this package at <code>qualify_r/R-validation.Rmd</code> can be used as a
 template for your own validation document. Note, if viewing on Github,
 the <code>R-validation.Rmd</code> file is located at
 <code>inst/qualify_r/R-validation.Rmd</code>.</p>
-<p>Alternately, you can execute the validation proces via Quarto and
-Typst. In that instance, the following steps are performed:</p>
+<p>Alternatively, you can generate the qualification report using Quarto
+and Typst. The steps are as follows.</p>
 <ol style="list-style-type: decimal">
 <li>Creates the folder tree <code>R-validation/IQ-OQ-TestOutput</code>
 at the specified <code>path_save</code>.</li>

@@ -1,56 +1,68 @@
 # Background
 
-R-IQ-OQ is an R/RMarkdown based program designed to serve as a
-foundation for the Installation Qualification (IQ) and Operational
-Qualification (OQ) of R (<http://www.r-project.org/>) when used in
-environments (such as regulated clinical trials) where such processes
-may be required.
+## What the report covers
 
-In these environments, documentation is typically required to
-demonstrate that software applications have been installed correctly
-using vendor defined procedures and that the application is operating
-correctly, using a pre-defined set of tests.
+The `rqualify` report documents a specific R installation and the
+results of post-installation testing. It builds on Marc Schwartz’s
+[R-IQ-OQ](https://github.com/marcschwartz/R-IQ-OQ) and has two parts.
 
-The R-validation.Rmd file will generate an automated report that
-provides output that can be part of **user defined and created**
-standard operating procedures (SOPs) in which such IQ and OQ tests are
-performed. These post-installation tests are defined by the R Foundation
-in the `R Installation and Administration Manual` available at:
+- **Installation Qualification (IQ)** records the R version,
+  installation path, operating system, and other details of the
+  computing environment.
+- **Operational Qualification (OQ)** runs R’s basic system tests and the
+  examples, vignettes, and tests supplied with base and recommended
+  packages.
 
-[http://cran.r-project.org/doc/manuals/R-admin.html](http://cran.r-project.org/doc/manuals/R-admin.md)
+The [R Installation and Administration
+manual](https://cran.r-project.org/doc/manuals/r-release/R-admin.html)
+describes post-installation testing in Sections 2.8 and 3.3. See
+[Qualification
+Details](https://medtronic-biostatistics.github.io/rqualify/articles/details.md)
+for the tests that `rqualify` runs and an example report.
 
-For regulated clinical trials, the R Foundation also provides a document
-entitled:
+Organizations can use the report as evidence under their standard
+operating procedures. A passing result applies to the tests run on that
+installation. Assessing contributed packages and validating
+study-specific analyses are separate activities.
 
-    R: Regulatory Compliance and Validation Issues A Guidance Document for the Use of R in Regulated Clinical Trial Environments
+## Regulatory context
 
-available from:
+[Section 5.8 of ICH
+E9](https://www.fda.gov/media/71336/download#page=37) recommends using
+reliable software for data management and statistical analysis.
+Documentation of appropriate software testing procedures should be
+available.
 
-<http://www.r-project.org/doc/R-FDA.pdf>
+The FDA’s [Statistical Software Clarifying
+Statement](https://www.fda.gov/media/161196/download) explains that the
+agency does not require specific statistical software. It recommends
+that sponsors document the software used for statistical analyses in the
+submission, including the version and build. Neither ICH E9 nor the FDA
+statement prescribes a particular IQ/OQ procedure.
 
-which provides guidance on the use of R in such environments, including
-references to relevant FDA regulatory guidance documents, descriptions
-of R’s Software Development Life Cycle (SDLC) and information regarding
-the applicability of various aspects of Title 21 of the U.S. Code of
-Federal Regulations Part 11 (21 CFR 11) and how R fits within that
-framework.
+For EU clinical trials of medicinal products, the [EMA notice to
+sponsors](https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/notice-sponsors-validation-qualification-computerised-systems-used-clinical-trials_en.pdf)
+distinguishes qualification from validation. Qualification verifies
+system functionality. Validation establishes and documents whether the
+system consistently meets specified requirements throughout its life
+cycle.
 
-Note that there is also a more general description of R’s Software
-Development Life Cycle (SDLC), which is available from:
+The R Foundation’s [R: Regulatory Compliance and Validation
+Issues](https://www.r-project.org/doc/R-FDA.pdf) discusses the role of
+qualification in software validation (Section 5) and explains how users
+can run R’s tests to check their own installation (Section 6.3). Its
+companion document, [R: Software Development Life
+Cycle](https://www.r-project.org/doc/R-SDLC.pdf), describes how R is
+developed, tested, released, and maintained.
 
-<http://www.r-project.org/doc/R-SDLC.pdf>
+## Related resources
 
-and contains a subset of the relevant content from the R-FDA document,
-excluding the content that is specifically targeted to clinical trials.
-
-It is important to note that the output of the R-IQ-OQ program is
-designed to serve as a general purpose template for use by those
-operating in environments where installation and operational
-qualification of software applications is deemed to be needed. The
-structure and content of the resultant report may not satisfy all needs
-and you are free to modify the report as your local requirements and
-SOPs may necessitate.
-
-Please note that all programs are made available under the GNU GPL
-version 2 license, so please observe the copyright and distribution
-requirements of that license. See the `LICENSE` file included.
+The [R Validation Hub](https://pharmar.org/) white paper discusses
+[system qualification in Section
+5](https://pharmar.org/white-paper/#5-system-qualification) and proposes
+a [framework for assessing individual packages in Section
+6](https://pharmar.org/white-paper/#6-a-proposed-r-package-risk-assessment-framework).
+The Hub’s [`riskmetric`](https://pharmar.github.io/riskmetric/) package
+and its successor, [`val.meter`](https://pharmar.github.io/val.meter/),
+provide information on package maintenance, documentation, and testing
+to help users assess contributed packages for their intended use.

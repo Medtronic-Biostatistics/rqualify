@@ -116,35 +116,82 @@ site build, while the operational qualification results were generated
 on a Windows machine with R version 4.5.1. Here, the code blocks are
 shown for informational purposes, the actual PDF report does not include
 the code blocks, only the results of each executed code block.</p>
+<p>The title page identifies the version of <code>rqualify</code> used
+to generate the report. The Introduction cites the package and links to
+CRAN. The <code>versions</code> entry of
+<code>validation_result.rds</code> records the version in
+<code>rqualify</code> and the Git commit in <code>rqualify_sha</code>
+(<code>NA</code> if unavailable).</p>
 <div class="section level4">
 <h4 id="installation-qualification">Installation Qualification<a class="anchor" aria-label="anchor" href="#installation-qualification"></a>
 </h4>
-<p>First, some R installation facts are gathered and stored in
-variables. These variables are then used to populate the title page of
-the report with details about the R installation being qualified.</p>
+<p>The title page shows the operating system on which R is running, the
+system name and release, and the platform for which R was built. The
+Installation Qualification table also shows the R session time zone. All
+five values are saved in the <code>system</code> entry of
+<code>validation_result.rds</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Get R installation facts</span></span>
-<span><span class="va">RVersionInfo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Version.html" class="external-link">R.Version</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="va">Version</span>      <span class="op">&lt;-</span> <span class="va">RVersionInfo</span><span class="op">$</span><span class="va">version.string</span></span>
-<span><span class="va">Arch</span>         <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"_"</span>, <span class="st">" "</span>, <span class="va">RVersionInfo</span><span class="op">$</span><span class="va">arch</span><span class="op">)</span></span>
-<span><span class="va">Platform</span>     <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">gsub</a></span><span class="op">(</span><span class="st">"_"</span>, <span class="st">" "</span>, <span class="va">RVersionInfo</span><span class="op">$</span><span class="va">platform</span><span class="op">)</span></span></code></pre></div>
-<pre><code>R Version: R version 4.6.2 (2026-10-29)
-
-Architecture: x86 64
-
-Platform: x86 64-pc-linux-gnu</code></pre>
+<code class="sourceCode R"><span><span class="va">system_text</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">::</span><span class="fu"><a href="../reference/system_report_text.html">system_report_text</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="26%">
+<col width="42%">
+<col width="31%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Property</th>
+<th align="left">Reported value</th>
+<th align="left">R source</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Operating system</td>
+<td align="left">Ubuntu 26.04.1 LTS</td>
+<td align="left"><code>sessionInfo()$running</code></td>
+</tr>
+<tr class="even">
+<td align="left">System name</td>
+<td align="left">Linux</td>
+<td align="left"><code>Sys.info()["sysname"]</code></td>
+</tr>
+<tr class="odd">
+<td align="left">System release</td>
+<td align="left">7.0.0-1020-azure</td>
+<td align="left"><code>Sys.info()["release"]</code></td>
+</tr>
+<tr class="even">
+<td align="left">R build platform</td>
+<td align="left">x86_64-pc-linux-gnu</td>
+<td align="left"><code>R.version$platform</code></td>
+</tr>
+<tr class="odd">
+<td align="left">R session time zone</td>
+<td align="left">UTC</td>
+<td align="left">
+<code>TZ</code> or <code><a href="https://rdrr.io/r/base/timezones.html" class="external-link">Sys.timezone()</a></code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The system release identifies the Linux kernel. The Linux
+distribution has its own name and version number. The R build platform
+identifies the system for which R was compiled. Differences between
+these values do not, by themselves, indicate a qualification
+failure.</p>
+<p>R uses the time zone specified by <code>TZ</code> when set and the
+system time zone otherwise.</p>
 <hr>
 <p>The following is the output of <code><a href="https://rdrr.io/r/base/Rhome.html" class="external-link">R.home()</a></code>, showing where R
 was installed on this computer:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">r_home</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Rhome.html" class="external-link">R.home</a></span><span class="op">(</span><span class="op">)</span>, sep<span class="op">=</span><span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>/opt/R/4.6.2/lib/R</code></pre>
 <hr>
 <p>The following is the output of a fresh R subprocess, including its
 explicit completion result. A successful exit and completion result are
 both required to pass Installation Qualification:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">iq_run</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">:::</span><span class="fu">run_validation_suite</span><span class="op">(</span><span class="st">"iq"</span>, <span class="va">dir_temp</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">iq_run</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">::</span><span class="fu"><a href="../reference/run_validation_suite.html">run_validation_suite</a></span><span class="op">(</span><span class="st">"iq"</span>, <span class="va">dir_temp</span><span class="op">)</span></span>
 <span><span class="va">results0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">iq_run</span><span class="op">$</span><span class="va">output</span>, collapse <span class="op">=</span> <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
 R version 4.6.2 (2026-10-29) -- "Diversified Portfolio"
@@ -167,10 +214,9 @@ Type 'q()' to quit R.
 
 Test suite result: PASS</code></pre>
 <hr>
-<p>The following is the output of <code><a href="https://rdrr.io/r/base/Sys.info.html" class="external-link">Sys.info()</a></code>, defining some
-details about the current system upon which R is running and user
-information:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p><code><a href="https://rdrr.io/r/base/Sys.info.html" class="external-link">Sys.info()</a></code> provides the system name and release shown in
+the table above, along with details about the computer and user.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run Sys.info() at the command line</span></span>
 <span><span class="va">results_sysinfo</span> <span class="op">&lt;-</span> <span class="fu">code_exec</span><span class="op">(</span>code_block    <span class="op">=</span> <span class="st">"Sys.info()"</span>,</span>
 <span>                             file_prefix   <span class="op">=</span> <span class="st">"sysinfo"</span>,</span>
@@ -185,11 +231,11 @@ information:</p>
 <pre><code><span>                                              <span class="va">sysname</span> </span>
 <span>                                              <span class="st">"Linux"</span> </span>
 <span>                                              <span class="va">release</span> </span>
-<span>                                   <span class="st">"7.0.0-1019-azure"</span> </span>
+<span>                                   <span class="st">"7.0.0-1020-azure"</span> </span>
 <span>                                              <span class="va">version</span> </span>
-<span><span class="st">"#20-Ubuntu SMP PREEMPT Mon Oct 19 22:41:16 UTC 2026"</span> </span>
+<span><span class="st">"#21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026"</span> </span>
 <span>                                             <span class="va">nodename</span> </span>
-<span>                                      <span class="st">"runnervmwuk1x"</span> </span>
+<span>                                      <span class="st">"runnervm5g69j"</span> </span>
 <span>                                              <span class="va">machine</span> </span>
 <span>                                             <span class="st">"x86_64"</span> </span>
 <span>                                                <span class="va">login</span> </span>
@@ -201,7 +247,7 @@ information:</p>
 <hr>
 <p>The following is the output of <code>.Platform</code>, defining some
 details of the platform upon which R was built (compiled):</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run .Platform at the command line</span></span>
 <span><span class="va">results_platform</span> <span class="op">&lt;-</span> <span class="fu">code_exec</span><span class="op">(</span>code_block    <span class="op">=</span> <span class="st">".Platform"</span>,</span>
 <span>                              file_prefix   <span class="op">=</span> <span class="st">"platform"</span>,</span>
@@ -239,7 +285,7 @@ $r_arch
 <hr>
 <p>The following is the output of <code>R.version</code>, defining
 detailed information on the currently running version of R:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run R.version at the command line</span></span>
 <span><span class="va">results_rversion</span> <span class="op">&lt;-</span> <span class="fu">code_exec</span><span class="op">(</span>code_block    <span class="op">=</span> <span class="st">"R.version"</span>,</span>
 <span>                              file_prefix   <span class="op">=</span> <span class="st">"rversion"</span>,</span>
@@ -269,7 +315,7 @@ nickname       Diversified Portfolio       </code></pre>
 <hr>
 <p>The following is the output of <code>.Machine</code>, defining the
 numerical characteristics of the computer upon which R is running:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run .Machine at the command line</span></span>
 <span><span class="va">results_machine</span> <span class="op">&lt;-</span> <span class="fu">code_exec</span><span class="op">(</span>code_block    <span class="op">=</span> <span class="st">".Machine"</span>,</span>
 <span>                             file_prefix   <span class="op">=</span> <span class="st">"machine"</span>,</span>
@@ -368,9 +414,10 @@ $longdouble.min.exp
 $longdouble.max.exp
 [1] 16384</code></pre>
 <hr>
-<p>The following is the output of <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code>, defining
-current R version, locale information and attached packages:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<p>The “Running under” entry in <code><a href="https://rdrr.io/r/utils/sessionInfo.html" class="external-link">sessionInfo()</a></code> identifies
+the operating system. The “Platform” entry describes the R build. Both
+are shown in the table above.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Run sessionInfo() at the command line</span></span>
 <span><span class="va">results_sessioninfo</span> <span class="op">&lt;-</span> <span class="fu">code_exec</span><span class="op">(</span>code_block   <span class="op">=</span> <span class="st">"sessionInfo()"</span>,</span>
 <span>                                 file_prefix  <span class="op">=</span> <span class="st">"sessioninfo"</span>,</span>
@@ -407,7 +454,7 @@ loaded via a namespace (and not attached):
 <hr>
 <p>The following is the output of <code><a href="https://rdrr.io/r/base/libPaths.html" class="external-link">.libPaths()</a></code>, the current
 package library location; may be more than one folder:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results_libpath</span> <span class="op">&lt;-</span> <span class="fu">code_exec</span><span class="op">(</span>code_block   <span class="op">=</span> <span class="st">".libPaths()"</span>,</span>
 <span>                             file_prefix  <span class="op">=</span> <span class="st">"libpaths"</span>,</span>
 <span>                             folder_output <span class="op">=</span> <span class="va">dir_temp</span><span class="op">)</span></span>
@@ -425,7 +472,7 @@ package library location; may be more than one folder:</p>
 <code><a href="https://pkgs.rstudio.com/rmarkdown/reference/pandoc_available.html" class="external-link">rmarkdown::pandoc_version()</a></code> listing the version of Pandoc
 used to render the report (note, if Pandoc is not installed, the output
 will indicate that Pandoc is not available):</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span><span class="op">(</span><span class="fu">pandoc</span><span class="fu">::</span><span class="fu"><a href="https://cderv.github.io/pandoc/reference/pandoc_available.html" class="external-link">pandoc_available</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="va">results_pandoc_ver</span> <span class="op">&lt;-</span> <span class="fu">code_exec</span><span class="op">(</span>code_block   <span class="op">=</span> <span class="st">"rmarkdown::pandoc_version()"</span>,</span>
 <span>                                  file_prefix  <span class="op">=</span> <span class="st">"pandoc_ver"</span>,</span>
@@ -446,7 +493,7 @@ will indicate that Pandoc is not available):</p>
 listing the version and installation path of TinyTex used to render the
 report to pdf (note, if TinyTeX is not installed, the output will
 indicate that TinyTeX is not available):</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw">if</span><span class="op">(</span><span class="fu">tinytex</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/tinytex/man/is_tinytex.html" class="external-link">is_tinytex</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
 <span>  <span class="va">results_tinytex_ver</span> <span class="op">&lt;-</span> <span class="fu">code_exec</span><span class="op">(</span>code_block   <span class="op">=</span> <span class="st">"tinytex::tlmgr_version()"</span>,</span>
 <span>                                   file_prefix  <span class="op">=</span> <span class="st">"tinytex_ver"</span>,</span>
@@ -467,6 +514,14 @@ indicate that TinyTeX is not available):</p>
 <div class="section level4">
 <h4 id="operational-qualification">Operational Qualification<a class="anchor" aria-label="anchor" href="#operational-qualification"></a>
 </h4>
+<p>For file comparisons longer than 20 lines, the PDF shows the first
+and last complete changes. Comparisons with warnings or errors,
+comparisons with fewer than three changes, and failed suites appear in
+full.</p>
+<p>Locale and time zone settings can affect comparisons with reference
+files. Review any differences to assess their relevance to this
+installation. Each excerpt gives the number of lines omitted and the
+path to the full log.</p>
 <div class="section level5">
 <h5 id="r-core-operational-qualification---system-tests-oq">R Core Operational Qualification - System Tests (OQ)<a class="anchor" aria-label="anchor" href="#r-core-operational-qualification---system-tests-oq"></a>
 </h5>
@@ -474,8 +529,8 @@ indicate that TinyTeX is not available):</p>
 <code>testInstalledBasic(scope = "basic")</code>, which runs the
 installed basic system tests; development and internet scopes are not
 run:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results1</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">:::</span><span class="fu">run_validation_suite</span><span class="op">(</span><span class="st">"basic"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results1</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">::</span><span class="fu"><a href="../reference/run_validation_suite.html">run_validation_suite</a></span><span class="op">(</span><span class="st">"basic"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
 R version 4.5.1 (2025-06-13 ucrt) -- "Great Square Root"
 Copyright (C) 2025 The R Foundation for Statistical Computing
@@ -568,16 +623,6 @@ running tests of plotting Latin-1
 
 
 Test suite result: PASS</code></pre>
-<p>The final line of the above output displays the status of running the
-above tests. <code>PASS</code> indicates a successful running of the
-tests, a <code>FAIL</code> would indicate that an error was detected
-during the running of the tests.</p>
-<p>There may be some tests where the result of performing a
-<code>diff</code> on two files that were being compared demonstrate a
-content difference that may or may not be relevant and may be dependent
-upon locale settings. Any such differences displayed in the above output
-should be reviewed in detail to determine their relevance to the
-Operational Qualification of this R installation.</p>
 <hr>
 </div>
 <div class="section level5">
@@ -588,8 +633,8 @@ Operational Qualification of this R installation.</p>
 <code>testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "base", types = "examples", errorsAreFatal = FALSE)</code>,
 which runs a series of operational tests of the R Base package code
 examples:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results2</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">:::</span><span class="fu">run_validation_suite</span><span class="op">(</span><span class="st">"base_examples"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results2</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">::</span><span class="fu"><a href="../reference/run_validation_suite.html">run_validation_suite</a></span><span class="op">(</span><span class="st">"base_examples"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
 R version 4.5.1 (2025-06-13 ucrt) -- "Great Square Root"
 Copyright (C) 2025 The R Foundation for Statistical Computing
@@ -634,16 +679,6 @@ Testing examples for package 'parallel'
 
 
 Test suite result: PASS</code></pre>
-<p>The final line of the above output displays the status of running the
-above tests. <code>PASS</code> indicates a successful running of the
-tests, a <code>FAIL</code> would indicate that an error was detected
-during the running of the tests.</p>
-<p>There may be some tests where the result of performing a
-<code>diff</code> on two files that were being compared demonstrate a
-content difference that may or may not be relevant and may be dependent
-upon locale settings. Any such differences displayed in the above output
-should be reviewed in detail to determine their relevance to the
-Operational Qualification of this R installation.</p>
 <hr>
 </div>
 <div class="section level5">
@@ -654,8 +689,8 @@ Operational Qualification of this R installation.</p>
 <code>testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "base", types = "vignettes", errorsAreFatal = FALSE)</code>,
 which runs a series of operational tests of the R Base package vignette
 code examples:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results3</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">:::</span><span class="fu">run_validation_suite</span><span class="op">(</span><span class="st">"base_vignettes"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results3</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">::</span><span class="fu"><a href="../reference/run_validation_suite.html">run_validation_suite</a></span><span class="op">(</span><span class="st">"base_vignettes"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
 R version 4.5.1 (2025-06-13 ucrt) -- "Great Square Root"
 Copyright (C) 2025 The R Foundation for Statistical Computing
@@ -698,16 +733,6 @@ Running vignettes for package 'parallel'
 
 
 Test suite result: PASS</code></pre>
-<p>The final line of the above output displays the status of running the
-above tests. <code>PASS</code> indicates a successful running of the
-tests, a <code>FAIL</code> would indicate that an error was detected
-during the running of the tests.</p>
-<p>There may be some tests where the result of performing a
-<code>diff</code> on two files that were being compared demonstrate a
-content difference that may or may not be relevant and may be dependent
-upon locale settings. Any such differences displayed in the above output
-should be reviewed in detail to determine their relevance to the
-Operational Qualification of this R installation.</p>
 <hr>
 </div>
 <div class="section level5">
@@ -718,8 +743,8 @@ Operational Qualification of this R installation.</p>
 <code>testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "recommended", types = "examples", errorsAreFatal = FALSE)</code>,
 which runs a series of operational tests of the R Recommended package
 code examples:</p>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results4</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">:::</span><span class="fu">run_validation_suite</span><span class="op">(</span><span class="st">"recommended_examples"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results4</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">::</span><span class="fu"><a href="../reference/run_validation_suite.html">run_validation_suite</a></span><span class="op">(</span><span class="st">"recommended_examples"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
 R version 4.5.1 (2025-06-13 ucrt) -- "Great Square Root"
 Copyright (C) 2025 The R Foundation for Statistical Computing
@@ -762,16 +787,6 @@ Testing examples for package 'mgcv'
 
 
 Test suite result: PASS</code></pre>
-<p>The final line of the above output displays the status of running the
-above tests. <code>PASS</code> indicates a successful running of the
-tests, a <code>FAIL</code> would indicate that an error was detected
-during the running of the tests.</p>
-<p>There may be some tests where the result of performing a
-<code>diff</code> on two files that were being compared demonstrate a
-content difference that may or may not be relevant and may be dependent
-upon locale settings. Any such differences displayed in the above output
-should be reviewed in detail to determine their relevance to the
-Operational Qualification of this R installation.</p>
 <hr>
 </div>
 <div class="section level5">
@@ -782,8 +797,8 @@ Operational Qualification of this R installation.</p>
 <code>testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "recommended", types = "vignettes", errorsAreFatal = FALSE)</code>,
 which runs a series of operational tests of the R Recommended package
 vignette code examples:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results5</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">:::</span><span class="fu">run_validation_suite</span><span class="op">(</span><span class="st">"recommended_vignettes"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results5</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">::</span><span class="fu"><a href="../reference/run_validation_suite.html">run_validation_suite</a></span><span class="op">(</span><span class="st">"recommended_vignettes"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
 R version 4.5.1 (2025-06-13 ucrt) -- "Great Square Root"
 Copyright (C) 2025 The R Foundation for Statistical Computing
@@ -833,16 +848,6 @@ Running vignettes for package 'rpart'
 
 
 Test suite result: PASS</code></pre>
-<p>The final line of the above output displays the status of running the
-above tests. <code>PASS</code> indicates a successful running of the
-tests, a <code>FAIL</code> would indicate that an error was detected
-during the running of the tests.</p>
-<p>There may be some tests where the result of performing a
-<code>diff</code> on two files that were being compared demonstrate a
-content difference that may or may not be relevant and may be dependent
-upon locale settings. Any such differences displayed in the above output
-should be reviewed in detail to determine their relevance to the
-Operational Qualification of this R installation.</p>
 <hr>
 </div>
 <div class="section level5">
@@ -852,8 +857,8 @@ Operational Qualification of this R installation.</p>
 <code>testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "base", types = "tests", errorsAreFatal = FALSE)</code>,
 which runs a series of operational tests of the R Base package code
 tests:</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results6</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">:::</span><span class="fu">run_validation_suite</span><span class="op">(</span><span class="st">"base_tests"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results6</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">::</span><span class="fu"><a href="../reference/run_validation_suite.html">run_validation_suite</a></span><span class="op">(</span><span class="st">"base_tests"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
 R version 4.5.1 (2025-06-13 ucrt) -- "Great Square Root"
 Copyright (C) 2025 The R Foundation for Statistical Computing
@@ -987,16 +992,6 @@ Running specific tests for package 'parallel'
 
 
 Test suite result: PASS</code></pre>
-<p>The final line of the above output displays the status of running the
-above tests. <code>PASS</code> indicates a successful running of the
-tests, a <code>FAIL</code> would indicate that an error was detected
-during the running of the tests.</p>
-<p>There may be some tests where the result of performing a
-<code>diff</code> on two files that were being compared demonstrate a
-content difference that may or may not be relevant and may be dependent
-upon locale settings. Any such differences displayed in the above output
-should be reviewed in detail to determine their relevance to the
-Operational Qualification of this R installation.</p>
 <hr>
 </div>
 <div class="section level5">
@@ -1007,8 +1002,8 @@ Operational Qualification of this R installation.</p>
 <code>testInstalledPackages(outDir = "IQ-OQ-TestOutput", scope = "recommended", types = "tests", errorsAreFatal = FALSE)</code>,
 which runs a series of operational tests of the R Recommended package
 code tests:</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">results7</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">:::</span><span class="fu">run_validation_suite</span><span class="op">(</span><span class="st">"recommended_tests"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">results7</span> <span class="op">&lt;-</span> <span class="fu">rqualify</span><span class="fu">::</span><span class="fu"><a href="../reference/run_validation_suite.html">run_validation_suite</a></span><span class="op">(</span><span class="st">"recommended_tests"</span>, <span class="st">"IQ-OQ-TestOutput"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>
 R version 4.5.1 (2025-06-13 ucrt) -- "Great Square Root"
 Copyright (C) 2025 The R Foundation for Statistical Computing
@@ -1417,16 +1412,6 @@ Running specific tests for package 'spatial'
 
 
 Test suite result: PASS</code></pre>
-<p>The final line of the above output displays the status of running the
-above tests. <code>PASS</code> indicates a successful running of the
-tests, a <code>FAIL</code> would indicate that an error was detected
-during the running of the tests.</p>
-<p>There may be some tests where the result of performing a
-<code>diff</code> on two files that were being compared demonstrate a
-content difference that may or may not be relevant and may be dependent
-upon locale settings. Any such differences displayed in the above output
-should be reviewed in detail to determine their relevance to the
-Operational Qualification of this R installation.</p>
 </div>
 </div>
 <div class="section level4">

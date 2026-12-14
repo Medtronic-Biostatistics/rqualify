@@ -1,12 +1,13 @@
 # Introduction to rqualify
 
-The primary goal of rqualify is to ease the R software validation steps
-required for regulatory submissions. The `rqualify` function automates
-the generation of a validation document that can be used to demonstrate
-that an R environment is suitable for use in a regulated setting.
+The `rqualify` package generates an Installation Qualification (IQ) and
+Operational Qualification (OQ) report for an R installation. It records
+the computing environment and the results of tests on R and its base and
+recommended packages. See
+[Background](https://medtronic-biostatistics.github.io/rqualify/articles/background.md)
+for the scope of the report and its role in software validation.
 
-Once the `rqualify` package is installed, executing the validation
-script is as simple as running the function:
+To generate a report, run the following code.
 
 ``` r
 
@@ -39,8 +40,8 @@ file `R-validation.Rmd` located in the root directory of this package at
 validation document. Note, if viewing on Github, the `R-validation.Rmd`
 file is located at `inst/qualify_r/R-validation.Rmd`.
 
-Alternately, you can execute the validation proces via Quarto and Typst.
-In that instance, the following steps are performed:
+Alternatively, you can generate the qualification report using Quarto
+and Typst. The steps are as follows.
 
 1.  Creates the folder tree `R-validation/IQ-OQ-TestOutput` at the
     specified `path_save`.

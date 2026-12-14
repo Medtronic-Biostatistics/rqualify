@@ -35,26 +35,38 @@ on a Windows machine with R version 4.5.1. Here, the code blocks are
 shown for informational purposes, the actual PDF report does not include
 the code blocks, only the results of each executed code block.
 
+The title page identifies the version of `rqualify` used to generate the
+report. The Introduction cites the package and links to CRAN. The
+`versions` entry of `validation_result.rds` records the version in
+`rqualify` and the Git commit in `rqualify_sha` (`NA` if unavailable).
+
 #### Installation Qualification
 
-First, some R installation facts are gathered and stored in variables.
-These variables are then used to populate the title page of the report
-with details about the R installation being qualified.
+The title page shows the operating system on which R is running, the
+system name and release, and the platform for which R was built. The
+Installation Qualification table also shows the R session time zone. All
+five values are saved in the `system` entry of `validation_result.rds`.
 
 ``` r
 
-# Get R installation facts
-RVersionInfo <- R.Version()
-Version      <- RVersionInfo$version.string
-Arch         <- gsub("_", " ", RVersionInfo$arch)
-Platform     <- gsub("_", " ", RVersionInfo$platform)
+system_text <- rqualify::system_report_text()
 ```
 
-    R Version: R version 4.6.2 (2026-10-29)
+| Property | Reported value | R source |
+|:---|:---|:---|
+| Operating system | Ubuntu 26.04.1 LTS | `sessionInfo()$running` |
+| System name | Linux | `Sys.info()["sysname"]` |
+| System release | 7.0.0-1020-azure | `Sys.info()["release"]` |
+| R build platform | x86_64-pc-linux-gnu | `R.version$platform` |
+| R session time zone | UTC | `TZ` or [`Sys.timezone()`](https://rdrr.io/r/base/timezones.html) |
 
-    Architecture: x86 64
+The system release identifies the Linux kernel. The Linux distribution
+has its own name and version number. The R build platform identifies the
+system for which R was compiled. Differences between these values do
+not, by themselves, indicate a qualification failure.
 
-    Platform: x86 64-pc-linux-gnu
+R uses the time zone specified by `TZ` when set and the system time zone
+otherwise.
 
 ------------------------------------------------------------------------
 
@@ -77,7 +89,7 @@ both required to pass Installation Qualification:
 
 ``` r
 
-iq_run <- rqualify:::run_validation_suite("iq", dir_temp)
+iq_run <- rqualify::run_validation_suite("iq", dir_temp)
 results0 <- paste(iq_run$output, collapse = "\n")
 ```
 
@@ -104,10 +116,9 @@ results0 <- paste(iq_run$output, collapse = "\n")
 
 ------------------------------------------------------------------------
 
-The following is the output of
-[`Sys.info()`](https://rdrr.io/r/base/Sys.info.html), defining some
-details about the current system upon which R is running and user
-information:
+[`Sys.info()`](https://rdrr.io/r/base/Sys.info.html) provides the system
+name and release shown in the table above, along with details about the
+computer and user.
 
 ``` r
 
@@ -127,11 +138,11 @@ if(any(results_sysinfo_clean == "> ")){
                                                   sysname 
                                                   "Linux" 
                                                   release 
-                                       "7.0.0-1019-azure" 
+                                       "7.0.0-1020-azure" 
                                                   version 
-    "#20-Ubuntu SMP PREEMPT Mon Oct 19 22:41:16 UTC 2026" 
+    "#21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026" 
                                                  nodename 
-                                          "runnervmwuk1x" 
+                                          "runnervm5g69j" 
                                                   machine 
                                                  "x86_64" 
                                                     login 
@@ -330,9 +341,10 @@ if(any(results_machine_clean == "> ")){
 
 ------------------------------------------------------------------------
 
-The following is the output of
-[`sessionInfo()`](https://rdrr.io/r/utils/sessionInfo.html), defining
-current R version, locale information and attached packages:
+The “Running under” entry in
+[`sessionInfo()`](https://rdrr.io/r/utils/sessionInfo.html) identifies
+the operating system. The “Platform” entry describes the R build. Both
+are shown in the table above.
 
 ``` r
 
@@ -455,6 +467,15 @@ if(tinytex::is_tinytex()){
 
 #### Operational Qualification
 
+For file comparisons longer than 20 lines, the PDF shows the first and
+last complete changes. Comparisons with warnings or errors, comparisons
+with fewer than three changes, and failed suites appear in full.
+
+Locale and time zone settings can affect comparisons with reference
+files. Review any differences to assess their relevance to this
+installation. Each excerpt gives the number of lines omitted and the
+path to the full log.
+
 ##### R Core Operational Qualification - System Tests (OQ)
 
 The following is the output of `testInstalledBasic(scope = "basic")`,
@@ -463,7 +484,7 @@ scopes are not run:
 
 ``` r
 
-results1 <- rqualify:::run_validation_suite("basic", "IQ-OQ-TestOutput")
+results1 <- rqualify::run_validation_suite("basic", "IQ-OQ-TestOutput")
 ```
 
 
@@ -559,18 +580,6 @@ results1 <- rqualify:::run_validation_suite("basic", "IQ-OQ-TestOutput")
 
     Test suite result: PASS
 
-The final line of the above output displays the status of running the
-above tests. `PASS` indicates a successful running of the tests, a
-`FAIL` would indicate that an error was detected during the running of
-the tests.
-
-There may be some tests where the result of performing a `diff` on two
-files that were being compared demonstrate a content difference that may
-or may not be relevant and may be dependent upon locale settings. Any
-such differences displayed in the above output should be reviewed in
-detail to determine their relevance to the Operational Qualification of
-this R installation.
-
 ------------------------------------------------------------------------
 
 ##### R Base Package Operational Qualification - Package Examples (OQ)
@@ -582,7 +591,7 @@ examples:
 
 ``` r
 
-results2 <- rqualify:::run_validation_suite("base_examples", "IQ-OQ-TestOutput")
+results2 <- rqualify::run_validation_suite("base_examples", "IQ-OQ-TestOutput")
 ```
 
 
@@ -630,18 +639,6 @@ results2 <- rqualify:::run_validation_suite("base_examples", "IQ-OQ-TestOutput")
 
     Test suite result: PASS
 
-The final line of the above output displays the status of running the
-above tests. `PASS` indicates a successful running of the tests, a
-`FAIL` would indicate that an error was detected during the running of
-the tests.
-
-There may be some tests where the result of performing a `diff` on two
-files that were being compared demonstrate a content difference that may
-or may not be relevant and may be dependent upon locale settings. Any
-such differences displayed in the above output should be reviewed in
-detail to determine their relevance to the Operational Qualification of
-this R installation.
-
 ------------------------------------------------------------------------
 
 ##### R Base Package Operational Qualification - Package Vignettes (OQ)
@@ -653,7 +650,7 @@ code examples:
 
 ``` r
 
-results3 <- rqualify:::run_validation_suite("base_vignettes", "IQ-OQ-TestOutput")
+results3 <- rqualify::run_validation_suite("base_vignettes", "IQ-OQ-TestOutput")
 ```
 
 
@@ -699,18 +696,6 @@ results3 <- rqualify:::run_validation_suite("base_vignettes", "IQ-OQ-TestOutput"
 
     Test suite result: PASS
 
-The final line of the above output displays the status of running the
-above tests. `PASS` indicates a successful running of the tests, a
-`FAIL` would indicate that an error was detected during the running of
-the tests.
-
-There may be some tests where the result of performing a `diff` on two
-files that were being compared demonstrate a content difference that may
-or may not be relevant and may be dependent upon locale settings. Any
-such differences displayed in the above output should be reviewed in
-detail to determine their relevance to the Operational Qualification of
-this R installation.
-
 ------------------------------------------------------------------------
 
 ##### R Recommended Package Operational Qualification - Package Examples (OQ)
@@ -722,7 +707,7 @@ code examples:
 
 ``` r
 
-results4 <- rqualify:::run_validation_suite("recommended_examples", "IQ-OQ-TestOutput")
+results4 <- rqualify::run_validation_suite("recommended_examples", "IQ-OQ-TestOutput")
 ```
 
 
@@ -768,18 +753,6 @@ results4 <- rqualify:::run_validation_suite("recommended_examples", "IQ-OQ-TestO
 
     Test suite result: PASS
 
-The final line of the above output displays the status of running the
-above tests. `PASS` indicates a successful running of the tests, a
-`FAIL` would indicate that an error was detected during the running of
-the tests.
-
-There may be some tests where the result of performing a `diff` on two
-files that were being compared demonstrate a content difference that may
-or may not be relevant and may be dependent upon locale settings. Any
-such differences displayed in the above output should be reviewed in
-detail to determine their relevance to the Operational Qualification of
-this R installation.
-
 ------------------------------------------------------------------------
 
 ##### R Recommended Package Operational Qualification - Package Vignettes (OQ)
@@ -791,7 +764,7 @@ vignette code examples:
 
 ``` r
 
-results5 <- rqualify:::run_validation_suite("recommended_vignettes", "IQ-OQ-TestOutput")
+results5 <- rqualify::run_validation_suite("recommended_vignettes", "IQ-OQ-TestOutput")
 ```
 
 
@@ -844,18 +817,6 @@ results5 <- rqualify:::run_validation_suite("recommended_vignettes", "IQ-OQ-Test
 
     Test suite result: PASS
 
-The final line of the above output displays the status of running the
-above tests. `PASS` indicates a successful running of the tests, a
-`FAIL` would indicate that an error was detected during the running of
-the tests.
-
-There may be some tests where the result of performing a `diff` on two
-files that were being compared demonstrate a content difference that may
-or may not be relevant and may be dependent upon locale settings. Any
-such differences displayed in the above output should be reviewed in
-detail to determine their relevance to the Operational Qualification of
-this R installation.
-
 ------------------------------------------------------------------------
 
 ##### R Base Package Operational Qualification - Package Tests (OQ)
@@ -867,7 +828,7 @@ tests:
 
 ``` r
 
-results6 <- rqualify:::run_validation_suite("base_tests", "IQ-OQ-TestOutput")
+results6 <- rqualify::run_validation_suite("base_tests", "IQ-OQ-TestOutput")
 ```
 
 
@@ -1004,18 +965,6 @@ results6 <- rqualify:::run_validation_suite("base_tests", "IQ-OQ-TestOutput")
 
     Test suite result: PASS
 
-The final line of the above output displays the status of running the
-above tests. `PASS` indicates a successful running of the tests, a
-`FAIL` would indicate that an error was detected during the running of
-the tests.
-
-There may be some tests where the result of performing a `diff` on two
-files that were being compared demonstrate a content difference that may
-or may not be relevant and may be dependent upon locale settings. Any
-such differences displayed in the above output should be reviewed in
-detail to determine their relevance to the Operational Qualification of
-this R installation.
-
 ------------------------------------------------------------------------
 
 ##### R Recommended Package Operational Qualification - Package Tests (OQ)
@@ -1027,7 +976,7 @@ code tests:
 
 ``` r
 
-results7 <- rqualify:::run_validation_suite("recommended_tests", "IQ-OQ-TestOutput")
+results7 <- rqualify::run_validation_suite("recommended_tests", "IQ-OQ-TestOutput")
 ```
 
 
@@ -1438,18 +1387,6 @@ results7 <- rqualify:::run_validation_suite("recommended_tests", "IQ-OQ-TestOutp
 
 
     Test suite result: PASS
-
-The final line of the above output displays the status of running the
-above tests. `PASS` indicates a successful running of the tests, a
-`FAIL` would indicate that an error was detected during the running of
-the tests.
-
-There may be some tests where the result of performing a `diff` on two
-files that were being compared demonstrate a content difference that may
-or may not be relevant and may be dependent upon locale settings. Any
-such differences displayed in the above output should be reviewed in
-detail to determine their relevance to the Operational Qualification of
-this R installation.
 
 #### Summary of Findings
 

@@ -15,9 +15,9 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Background">
-<meta name="description" content="Background.
+<meta name="description" content="What the rqualify report covers and how it supports software validation in clinical trials.
 ">
-<meta property="og:description" content="Background.
+<meta property="og:description" content="What the rqualify report covers and how it supports software validation in clinical trials.
 ">
 <meta property="og:image" content="https://medtronic-biostatistics.github.io/rqualify/logo.png">
 </head>
@@ -85,51 +85,71 @@
 
     
     
-<p>R-IQ-OQ is an R/RMarkdown based program designed to serve as a
-foundation for the Installation Qualification (IQ) and Operational
-Qualification (OQ) of R (<a href="http://www.r-project.org/" class="external-link uri">http://www.r-project.org/</a>) when used in environments
-(such as regulated clinical trials) where such processes may be
-required.</p>
-<p>In these environments, documentation is typically required to
-demonstrate that software applications have been installed correctly
-using vendor defined procedures and that the application is operating
-correctly, using a pre-defined set of tests.</p>
-<p>The R-validation.Rmd file will generate an automated report that
-provides output that can be part of <strong>user defined and
-created</strong> standard operating procedures (SOPs) in which such IQ
-and OQ tests are performed. These post-installation tests are defined by
-the R Foundation in the
-<code>R Installation and Administration Manual</code> available at:</p>
-<p><a href="http://cran.r-project.org/doc/manuals/R-admin.html" class="external-link uri">http://cran.r-project.org/doc/manuals/R-admin.html</a></p>
-<p>For regulated clinical trials, the R Foundation also provides a
-document entitled:</p>
-<pre><code>R: Regulatory Compliance and Validation Issues A Guidance Document for the Use of R in Regulated Clinical Trial Environments</code></pre>
-<p>available from:</p>
-<p><a href="http://www.r-project.org/doc/R-FDA.pdf" class="external-link uri">http://www.r-project.org/doc/R-FDA.pdf</a></p>
-<p>which provides guidance on the use of R in such environments,
-including references to relevant FDA regulatory guidance documents,
-descriptions of R’s Software Development Life Cycle (SDLC) and
-information regarding the applicability of various aspects of Title 21
-of the U.S. Code of Federal Regulations Part 11 (21 CFR 11) and how R
-fits within that framework.</p>
-<p>Note that there is also a more general description of R’s Software
-Development Life Cycle (SDLC), which is available from:</p>
-<p><a href="http://www.r-project.org/doc/R-SDLC.pdf" class="external-link uri">http://www.r-project.org/doc/R-SDLC.pdf</a></p>
-<p>and contains a subset of the relevant content from the R-FDA
-document, excluding the content that is specifically targeted to
-clinical trials.</p>
-<p>It is important to note that the output of the R-IQ-OQ program is
-designed to serve as a general purpose template for use by those
-operating in environments where installation and operational
-qualification of software applications is deemed to be needed. The
-structure and content of the resultant report may not satisfy all needs
-and you are free to modify the report as your local requirements and
-SOPs may necessitate.</p>
-<p>Please note that all programs are made available under the GNU GPL
-version 2 license, so please observe the copyright and distribution
-requirements of that license. See the <code>LICENSE</code> file
-included.</p>
-  </main>
+<div class="section level2">
+<h2 id="what-the-report-covers">What the report covers<a class="anchor" aria-label="anchor" href="#what-the-report-covers"></a>
+</h2>
+<p>The <code>rqualify</code> report documents a specific R installation
+and the results of post-installation testing. It builds on Marc
+Schwartz’s <a href="https://github.com/marcschwartz/R-IQ-OQ" class="external-link">R-IQ-OQ</a>
+and has two parts.</p>
+<ul>
+<li>
+<strong>Installation Qualification (IQ)</strong> records the R
+version, installation path, operating system, and other details of the
+computing environment.</li>
+<li>
+<strong>Operational Qualification (OQ)</strong> runs R’s basic
+system tests and the examples, vignettes, and tests supplied with base
+and recommended packages.</li>
+</ul>
+<p>The <a href="https://cran.r-project.org/doc/manuals/r-release/R-admin.html" class="external-link">R
+Installation and Administration manual</a> describes post-installation
+testing in Sections 2.8 and 3.3. See <a href="details.html">Qualification Details</a> for the tests that
+<code>rqualify</code> runs and an example report.</p>
+<p>Organizations can use the report as evidence under their standard
+operating procedures. A passing result applies to the tests run on that
+installation. Assessing contributed packages and validating
+study-specific analyses are separate activities.</p>
+</div>
+<div class="section level2">
+<h2 id="regulatory-context">Regulatory context<a class="anchor" aria-label="anchor" href="#regulatory-context"></a>
+</h2>
+<p><a href="https://www.fda.gov/media/71336/download#page=37" class="external-link">Section
+5.8 of ICH E9</a> recommends using reliable software for data management
+and statistical analysis. Documentation of appropriate software testing
+procedures should be available.</p>
+<p>The FDA’s <a href="https://www.fda.gov/media/161196/download" class="external-link">Statistical Software
+Clarifying Statement</a> explains that the agency does not require
+specific statistical software. It recommends that sponsors document the
+software used for statistical analyses in the submission, including the
+version and build. Neither ICH E9 nor the FDA statement prescribes a
+particular IQ/OQ procedure.</p>
+<p>For EU clinical trials of medicinal products, the <a href="https://www.ema.europa.eu/en/documents/regulatory-procedural-guideline/notice-sponsors-validation-qualification-computerised-systems-used-clinical-trials_en.pdf" class="external-link">EMA
+notice to sponsors</a> distinguishes qualification from validation.
+Qualification verifies system functionality. Validation establishes and
+documents whether the system consistently meets specified requirements
+throughout its life cycle.</p>
+<p>The R Foundation’s <a href="https://www.r-project.org/doc/R-FDA.pdf" class="external-link">R: Regulatory Compliance
+and Validation Issues</a> discusses the role of qualification in
+software validation (Section 5) and explains how users can run R’s tests
+to check their own installation (Section 6.3). Its companion document,
+<a href="https://www.r-project.org/doc/R-SDLC.pdf" class="external-link">R: Software
+Development Life Cycle</a>, describes how R is developed, tested,
+released, and maintained.</p>
+</div>
+<div class="section level2">
+<h2 id="related-resources">Related resources<a class="anchor" aria-label="anchor" href="#related-resources"></a>
+</h2>
+<p>The <a href="https://pharmar.org/" class="external-link">R Validation Hub</a> white paper
+discusses <a href="https://pharmar.org/white-paper/#5-system-qualification" class="external-link">system
+qualification in Section 5</a> and proposes a <a href="https://pharmar.org/white-paper/#6-a-proposed-r-package-risk-assessment-framework" class="external-link">framework
+for assessing individual packages in Section 6</a>. The Hub’s <a href="https://pharmar.github.io/riskmetric/" class="external-link"><code>riskmetric</code></a>
+package and its successor, <a href="https://pharmar.github.io/val.meter/" class="external-link"><code>val.meter</code></a>,
+provide information on package maintenance, documentation, and testing
+to help users assess contributed packages for their intended use.</p>
+</div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside>
 </div>
 
 
