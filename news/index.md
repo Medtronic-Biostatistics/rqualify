@@ -1,6 +1,8 @@
 # Changelog
 
-## rqualify (development version)
+## rqualify 1.2.1
+
+CRAN release: 2026-12-14
 
 ### Major changes
 

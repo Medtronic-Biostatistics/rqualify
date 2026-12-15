@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rqualify</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,14 +46,14 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="rqualify-development-version">rqualify (development version)<a class="anchor" aria-label="anchor" href="#rqualify-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.2.1" id="rqualify-121">rqualify 1.2.1<a class="anchor" aria-label="anchor" href="#rqualify-121"></a></h2><p class="text-muted">CRAN release: 2026-12-14</p>
 <div class="section level3">
-<h3 id="major-changes-development-version">Major changes<a class="anchor" aria-label="anchor" href="#major-changes-development-version"></a></h3>
+<h3 id="major-changes-1-2-1">Major changes<a class="anchor" aria-label="anchor" href="#major-changes-1-2-1"></a></h3>
 <ul><li><p>Both report formats now show the operating system, system name, system release, R build platform, and R session time zone. The Installation Qualification section explains why system names and versions can differ on Windows, macOS, and Linux. All five values are available in <code>result$system</code> with <code>details = TRUE</code> and in <code>validation_result.rds</code> (<a href="https://github.com/Medtronic-Biostatistics/rqualify/issues/74" class="external-link">#74</a>).</p></li>
 <li><p>Exported and documented eight functions for preparing custom qualification reports. The report templates and vignette now call these functions directly, for example <code><a href="../reference/run_validation_suite.html">rqualify::run_validation_suite()</a></code>.</p></li>
 </ul></div>
 <div class="section level3">
-<h3 id="minor-changes-development-version">Minor changes<a class="anchor" aria-label="anchor" href="#minor-changes-development-version"></a></h3>
+<h3 id="minor-changes-1-2-1">Minor changes<a class="anchor" aria-label="anchor" href="#minor-changes-1-2-1"></a></h3>
 <ul><li><p>Both report formats now show the <code>rqualify</code> version on the title page and cite the package with a link to CRAN in the Introduction. The results record the Git commit in <code>result$versions$rqualify_sha</code> when available.</p></li>
 <li><p>For file comparisons longer than 20 lines in passing suites, the PDF can show the first and last changes and the path to the complete log. Failed suites and comparisons with warnings or errors appear in full.</p></li>
 <li><p>Clarified the scope of installation and operational qualification in the README and vignettes. Added links to regulatory guidance and resources for assessing contributed R packages in the Background vignette.</p></li>
